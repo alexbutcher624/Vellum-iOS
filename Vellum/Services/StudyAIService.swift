@@ -21,11 +21,20 @@ final class StudyAIService {
             return "Add typed notes, transcribed audio, or run handwriting OCR on a page first to generate a summary."
         }
 
-        if let settings, !settings.useLocalAIOnly, !settings.aiEndpointURL.isEmpty, !settings.aiAPIKey.isEmpty {
-            if let remote = await callRemoteAI(
-                prompt: "Summarize these study notes concisely into Key Takeaways, Definitions, and Review Questions:\n\n\(cleaned)",
-                settings: settings
-            ) {
+        if let settings {
+            let remoteConfig = await MainActor.run { () -> (endpoint: String, apiKey: String, model: String)? in
+                guard !settings.useLocalAIOnly, !settings.aiEndpointURL.isEmpty, !settings.aiAPIKey.isEmpty else {
+                    return nil
+                }
+                return (settings.aiEndpointURL, settings.aiAPIKey, settings.aiModelName)
+            }
+            if let cfg = remoteConfig,
+               let remote = await callRemoteAI(
+                   prompt: "Summarize these study notes concisely into Key Takeaways, Definitions, and Review Questions:\n\n\(cleaned)",
+                   endpointURL: cfg.endpoint,
+                   apiKey: cfg.apiKey,
+                   modelName: cfg.model
+               ) {
                 return remote
             }
         }
@@ -214,15 +223,15 @@ final class StudyAIService {
         return counts.sorted { $0.value > $1.value }.prefix(limit).map { $0.key.capitalized }
     }
 
-    private func callRemoteAI(prompt: String, settings: AppSettings) async -> String? {
-        guard let url = URL(string: settings.aiEndpointURL) else { return nil }
+    private func callRemoteAI(prompt: String, endpointURL: String, apiKey: String, modelName: String) async -> String? {
+        guard let url = URL(string: endpointURL) else { return nil }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Bearer \(settings.aiAPIKey)", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
 
         let body: [String: Any] = [
-            "model": settings.aiModelName,
+            "model": modelName,
             "messages": [
                 ["role": "system", "content": "You are Vellum, a concise, brilliant study assistant."],
                 ["role": "user", "content": prompt]

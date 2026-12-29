@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Sleek, translucent floating toolbar with customizable tools, favorite pen slots,
 /// continuous stroke stabilization slider, brush gallery, and compact iPhone layout.

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import PhotosUI
 
 /// Full-bleed writing & study workspace uniting low-latency ink, templates, layers,

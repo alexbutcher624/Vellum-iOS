@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import QuartzCore
 
 /// Active brush/tool configuration passed into the low-latency ink canvas.
 struct CanvasToolState: Equatable {
