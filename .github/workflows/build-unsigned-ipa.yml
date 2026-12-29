@@ -1,0 +1,93 @@
+name: Build Unsigned IPA
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    name: Build Vellum (Unsigned iOS IPA)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Regenerate project with XcodeGen (if available)
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen || true
+          fi
+          if command -v xcodegen >/dev/null 2>&1 && [ -f project.yml ]; then
+            xcodegen generate --spec project.yml
+          fi
+
+      - name: Build unsigned release archive
+        run: |
+          rm -rf build
+          mkdir -p build
+          xcodebuild archive \
+            -project Vellum.xcodeproj \
+            -scheme Vellum \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Vellum.xcarchive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM="" \
+            ONLY_ACTIVE_ARCH=NO
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/Payload
+          cp -R build/Vellum.xcarchive/Products/Applications/Vellum.app build/Payload/
+          # Ensure no stray code signature or restricted entitlements remain
+          rm -rf build/Payload/Vellum.app/_CodeSignature
+          cd build
+          zip -r -y Vellum-unsigned.ipa Payload
+          ls -lh Vellum-unsigned.ipa
+
+      - name: Package source ZIP
+        run: |
+          zip -r build/Vellum-source.zip \
+            Vellum \
+            Vellum.xcodeproj \
+            project.yml \
+            README.md \
+            docs \
+            .github \
+            -x "*.DS_Store"
+          ls -lh build/Vellum-source.zip
+
+      - name: Upload Vellum-unsigned.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vellum-unsigned-ipa
+          path: build/Vellum-unsigned.ipa
+          retention-days: 90
+
+      - name: Upload Vellum-source.zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vellum-source-zip
+          path: build/Vellum-source.zip
+          retention-days: 90
+
+      - name: Publish GitHub Release (on tag or manual dispatch)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/Vellum-unsigned.ipa
+            build/Vellum-source.zip
+          generate_release_notes: true

@@ -1,0 +1,393 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		950E8F5A3C4319AFF2637F28 /* VellumApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E40730E12FFCE7657C5D6D3A /* VellumApp.swift */; };
+		30D180D84C14000C5C27C8A4 /* FloatingToolbarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3050D874309553E9E3AE4993 /* FloatingToolbarView.swift */; };
+		35F4C0B01519A6A2CA825284 /* InkRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C0669662CAED56A2686C7A4 /* InkRenderer.swift */; };
+		0D09BDB23A1F1124896939EB /* PaperTemplateRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F878603EE7AF7594AEBA8936 /* PaperTemplateRenderer.swift */; };
+		B7A3DCBA4E73B3BF2FC8A4E3 /* RulerOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87D651F43CFFAB813FAE44A9 /* RulerOverlayView.swift */; };
+		3B2B56CE1B6DC36D19EA7970 /* VellumCanvasUIView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 208D0607B0B8D051B7F97F0C /* VellumCanvasUIView.swift */; };
+		68BF5DC5509D195033FDEC7A /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A687ADFCF04AFC73E06F765A /* AppSettings.swift */; };
+		43447C3265BD39001424B299 /* NoteModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59442396AD40EB7BCDD61C65 /* NoteModels.swift */; };
+		A892141F57DDAF85D37C6ECA /* AudioSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98528761F5A0F736D51E2D99 /* AudioSyncService.swift */; };
+		37E79AF9D2B9CF8C47421C79 /* HandwritingOCRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 486A376D807BDDA261852526 /* HandwritingOCRService.swift */; };
+		FBE919497404809BF20F6A6A /* MathEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86C9C5272E1EC68251E46DB6 /* MathEngine.swift */; };
+		826B5B59FCD78077F0AC2E3B /* PDFDocumentService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41603CBB79CFC15392086229 /* PDFDocumentService.swift */; };
+		ED9C62A0A69F2107A1245D4C /* SecurityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100BB8848CC53BAACBA4AB79 /* SecurityService.swift */; };
+		839530BBD6C776D3BBFE36C4 /* ShapeRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F398CAE60B5873D370C2F218 /* ShapeRecognizer.swift */; };
+		447357FC3D61E51BFA20C03D /* StorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A98AD53399B49B9DD80F47B9 /* StorageManager.swift */; };
+		BDE778106744448A6D7E6993 /* StudyAIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1E354D1FB7E1FC923DD69AF /* StudyAIService.swift */; };
+		068BA9421ACCCAA46216154F /* VellumTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6859E037789572AC89CD289A /* VellumTheme.swift */; };
+		22EF6DC5E78D9E84CE702261 /* AudioDrawerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CDFD1E44234FD4766031B9C /* AudioDrawerView.swift */; };
+		CF044927F555C35C41F9C237 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 763B1C65D9F93FFDC3E258B1 /* ContentView.swift */; };
+		BBC21F7B4DE109245488B868 /* InspectorPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B270127F57B5FEB741B32776 /* InspectorPanels.swift */; };
+		A6F58945D4F23088154542F1 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74487695B5608C396671640B /* LibraryView.swift */; };
+		83B318C1C42704D4E22D7A9F /* NewNotebookSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB4584055562EEDD7256B087 /* NewNotebookSheet.swift */; };
+		B429C2DDD662851E0F8ED07B /* NoteEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6B9835AE281D7F970D34778 /* NoteEditorView.swift */; };
+		0052C7F0E5E60134FBE85D86 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDBE12D04F771B3A45AAA489 /* SearchView.swift */; };
+		226D843B0DFE07E952FF0BD4 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA1E5CFB969FFD50B906D05 /* SettingsView.swift */; };
+		89B619BDF65AF77ABCA3A8CA /* StudyHubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32067FF34F3B6E5C4DDA8613 /* StudyHubView.swift */; };
+		25A9BACB40A5F2620EAC24EA /* ToolsOverlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 260A3031A43489A4E7896D39 /* ToolsOverlays.swift */; };
+		90A6DF1E4850138E97810B97 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3D832F37027A40DA3D7B7526 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		E40730E12FFCE7657C5D6D3A /* VellumApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VellumApp.swift"; path = "VellumApp.swift"; sourceTree = "<group>"; };
+		3050D874309553E9E3AE4993 /* FloatingToolbarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "FloatingToolbarView.swift"; path = "FloatingToolbarView.swift"; sourceTree = "<group>"; };
+		2C0669662CAED56A2686C7A4 /* InkRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "InkRenderer.swift"; path = "InkRenderer.swift"; sourceTree = "<group>"; };
+		F878603EE7AF7594AEBA8936 /* PaperTemplateRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PaperTemplateRenderer.swift"; path = "PaperTemplateRenderer.swift"; sourceTree = "<group>"; };
+		87D651F43CFFAB813FAE44A9 /* RulerOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "RulerOverlayView.swift"; path = "RulerOverlayView.swift"; sourceTree = "<group>"; };
+		208D0607B0B8D051B7F97F0C /* VellumCanvasUIView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VellumCanvasUIView.swift"; path = "VellumCanvasUIView.swift"; sourceTree = "<group>"; };
+		A687ADFCF04AFC73E06F765A /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AppSettings.swift"; path = "AppSettings.swift"; sourceTree = "<group>"; };
+		59442396AD40EB7BCDD61C65 /* NoteModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NoteModels.swift"; path = "NoteModels.swift"; sourceTree = "<group>"; };
+		98528761F5A0F736D51E2D99 /* AudioSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AudioSyncService.swift"; path = "AudioSyncService.swift"; sourceTree = "<group>"; };
+		486A376D807BDDA261852526 /* HandwritingOCRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "HandwritingOCRService.swift"; path = "HandwritingOCRService.swift"; sourceTree = "<group>"; };
+		86C9C5272E1EC68251E46DB6 /* MathEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MathEngine.swift"; path = "MathEngine.swift"; sourceTree = "<group>"; };
+		41603CBB79CFC15392086229 /* PDFDocumentService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PDFDocumentService.swift"; path = "PDFDocumentService.swift"; sourceTree = "<group>"; };
+		100BB8848CC53BAACBA4AB79 /* SecurityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SecurityService.swift"; path = "SecurityService.swift"; sourceTree = "<group>"; };
+		F398CAE60B5873D370C2F218 /* ShapeRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ShapeRecognizer.swift"; path = "ShapeRecognizer.swift"; sourceTree = "<group>"; };
+		A98AD53399B49B9DD80F47B9 /* StorageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "StorageManager.swift"; path = "StorageManager.swift"; sourceTree = "<group>"; };
+		C1E354D1FB7E1FC923DD69AF /* StudyAIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "StudyAIService.swift"; path = "StudyAIService.swift"; sourceTree = "<group>"; };
+		6859E037789572AC89CD289A /* VellumTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VellumTheme.swift"; path = "VellumTheme.swift"; sourceTree = "<group>"; };
+		5CDFD1E44234FD4766031B9C /* AudioDrawerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AudioDrawerView.swift"; path = "AudioDrawerView.swift"; sourceTree = "<group>"; };
+		763B1C65D9F93FFDC3E258B1 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ContentView.swift"; path = "ContentView.swift"; sourceTree = "<group>"; };
+		B270127F57B5FEB741B32776 /* InspectorPanels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "InspectorPanels.swift"; path = "InspectorPanels.swift"; sourceTree = "<group>"; };
+		74487695B5608C396671640B /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LibraryView.swift"; path = "LibraryView.swift"; sourceTree = "<group>"; };
+		BB4584055562EEDD7256B087 /* NewNotebookSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NewNotebookSheet.swift"; path = "NewNotebookSheet.swift"; sourceTree = "<group>"; };
+		B6B9835AE281D7F970D34778 /* NoteEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NoteEditorView.swift"; path = "NoteEditorView.swift"; sourceTree = "<group>"; };
+		DDBE12D04F771B3A45AAA489 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SearchView.swift"; path = "SearchView.swift"; sourceTree = "<group>"; };
+		FEA1E5CFB969FFD50B906D05 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SettingsView.swift"; path = "SettingsView.swift"; sourceTree = "<group>"; };
+		32067FF34F3B6E5C4DDA8613 /* StudyHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "StudyHubView.swift"; path = "StudyHubView.swift"; sourceTree = "<group>"; };
+		260A3031A43489A4E7896D39 /* ToolsOverlays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ToolsOverlays.swift"; path = "ToolsOverlays.swift"; sourceTree = "<group>"; };
+		3D832F37027A40DA3D7B7526 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = Assets.xcassets; sourceTree = "<group>"; };
+		16C2752BDA1D31E4A74E5403 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = Info.plist; sourceTree = "<group>"; };
+		0B236221724AE730F3B28841 /* Vellum.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Vellum.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		8713CA87DC4523FFA24208CC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		5FE15EC4AD5C0E4142A48D24 = {
+			isa = PBXGroup;
+			children = (
+				213FA57D7DDC98C50B46E22B /* Vellum */,
+				411BF85B8D633225B32E6A6D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		411BF85B8D633225B32E6A6D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0B236221724AE730F3B28841 /* Vellum.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		213FA57D7DDC98C50B46E22B /* Vellum */ = {
+			isa = PBXGroup;
+			children = (
+				5F02AE2FEFA687577D04EC67 /* App */,
+				3D832F37027A40DA3D7B7526 /* Assets.xcassets */,
+				E9145398B2258DA942A1D7F7 /* Canvas */,
+				16C2752BDA1D31E4A74E5403 /* Info.plist */,
+				B62D43361F4192E0616F1858 /* Models */,
+				07CF585547F1A3AD2574B827 /* Services */,
+				028EC80BCD27B9CCF2286DAC /* Theme */,
+				94ABB6B4B10ECE5E5FAAF3FD /* Views */,
+			);
+			path = "Vellum";
+			sourceTree = "<group>";
+		};
+		5F02AE2FEFA687577D04EC67 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				E40730E12FFCE7657C5D6D3A /* VellumApp.swift */,
+			);
+			path = "App";
+			sourceTree = "<group>";
+		};
+		E9145398B2258DA942A1D7F7 /* Canvas */ = {
+			isa = PBXGroup;
+			children = (
+				3050D874309553E9E3AE4993 /* FloatingToolbarView.swift */,
+				2C0669662CAED56A2686C7A4 /* InkRenderer.swift */,
+				F878603EE7AF7594AEBA8936 /* PaperTemplateRenderer.swift */,
+				87D651F43CFFAB813FAE44A9 /* RulerOverlayView.swift */,
+				208D0607B0B8D051B7F97F0C /* VellumCanvasUIView.swift */,
+			);
+			path = "Canvas";
+			sourceTree = "<group>";
+		};
+		B62D43361F4192E0616F1858 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A687ADFCF04AFC73E06F765A /* AppSettings.swift */,
+				59442396AD40EB7BCDD61C65 /* NoteModels.swift */,
+			);
+			path = "Models";
+			sourceTree = "<group>";
+		};
+		07CF585547F1A3AD2574B827 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				98528761F5A0F736D51E2D99 /* AudioSyncService.swift */,
+				486A376D807BDDA261852526 /* HandwritingOCRService.swift */,
+				86C9C5272E1EC68251E46DB6 /* MathEngine.swift */,
+				41603CBB79CFC15392086229 /* PDFDocumentService.swift */,
+				100BB8848CC53BAACBA4AB79 /* SecurityService.swift */,
+				F398CAE60B5873D370C2F218 /* ShapeRecognizer.swift */,
+				A98AD53399B49B9DD80F47B9 /* StorageManager.swift */,
+				C1E354D1FB7E1FC923DD69AF /* StudyAIService.swift */,
+			);
+			path = "Services";
+			sourceTree = "<group>";
+		};
+		028EC80BCD27B9CCF2286DAC /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				6859E037789572AC89CD289A /* VellumTheme.swift */,
+			);
+			path = "Theme";
+			sourceTree = "<group>";
+		};
+		94ABB6B4B10ECE5E5FAAF3FD /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				5CDFD1E44234FD4766031B9C /* AudioDrawerView.swift */,
+				763B1C65D9F93FFDC3E258B1 /* ContentView.swift */,
+				B270127F57B5FEB741B32776 /* InspectorPanels.swift */,
+				74487695B5608C396671640B /* LibraryView.swift */,
+				BB4584055562EEDD7256B087 /* NewNotebookSheet.swift */,
+				B6B9835AE281D7F970D34778 /* NoteEditorView.swift */,
+				DDBE12D04F771B3A45AAA489 /* SearchView.swift */,
+				FEA1E5CFB969FFD50B906D05 /* SettingsView.swift */,
+				32067FF34F3B6E5C4DDA8613 /* StudyHubView.swift */,
+				260A3031A43489A4E7896D39 /* ToolsOverlays.swift */,
+			);
+			path = "Views";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		8D658BB32E9DC448191B4ACC /* Vellum */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8ECB45DD532227B25FF3A9C6 /* Build configuration list for PBXNativeTarget "Vellum" */;
+			buildPhases = (
+				BA5EF87A3448B7E3DA998458 /* Sources */,
+				8713CA87DC4523FFA24208CC /* Frameworks */,
+				227791FFFCF7A5BE8922FEFE /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Vellum;
+			productName = Vellum;
+			productReference = 0B236221724AE730F3B28841 /* Vellum.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		720A32FDFA6CC9D11BC15BBE /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+			};
+			buildConfigurationList = DF3C91B40F7E072330B7C9C4 /* Build configuration list for PBXProject "Vellum" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 5FE15EC4AD5C0E4142A48D24;
+			productRefGroup = 411BF85B8D633225B32E6A6D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8D658BB32E9DC448191B4ACC /* Vellum */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		227791FFFCF7A5BE8922FEFE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				90A6DF1E4850138E97810B97 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		BA5EF87A3448B7E3DA998458 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				950E8F5A3C4319AFF2637F28 /* VellumApp.swift in Sources */,
+				30D180D84C14000C5C27C8A4 /* FloatingToolbarView.swift in Sources */,
+				35F4C0B01519A6A2CA825284 /* InkRenderer.swift in Sources */,
+				0D09BDB23A1F1124896939EB /* PaperTemplateRenderer.swift in Sources */,
+				B7A3DCBA4E73B3BF2FC8A4E3 /* RulerOverlayView.swift in Sources */,
+				3B2B56CE1B6DC36D19EA7970 /* VellumCanvasUIView.swift in Sources */,
+				68BF5DC5509D195033FDEC7A /* AppSettings.swift in Sources */,
+				43447C3265BD39001424B299 /* NoteModels.swift in Sources */,
+				A892141F57DDAF85D37C6ECA /* AudioSyncService.swift in Sources */,
+				37E79AF9D2B9CF8C47421C79 /* HandwritingOCRService.swift in Sources */,
+				FBE919497404809BF20F6A6A /* MathEngine.swift in Sources */,
+				826B5B59FCD78077F0AC2E3B /* PDFDocumentService.swift in Sources */,
+				ED9C62A0A69F2107A1245D4C /* SecurityService.swift in Sources */,
+				839530BBD6C776D3BBFE36C4 /* ShapeRecognizer.swift in Sources */,
+				447357FC3D61E51BFA20C03D /* StorageManager.swift in Sources */,
+				BDE778106744448A6D7E6993 /* StudyAIService.swift in Sources */,
+				068BA9421ACCCAA46216154F /* VellumTheme.swift in Sources */,
+				22EF6DC5E78D9E84CE702261 /* AudioDrawerView.swift in Sources */,
+				CF044927F555C35C41F9C237 /* ContentView.swift in Sources */,
+				BBC21F7B4DE109245488B868 /* InspectorPanels.swift in Sources */,
+				A6F58945D4F23088154542F1 /* LibraryView.swift in Sources */,
+				83B318C1C42704D4E22D7A9F /* NewNotebookSheet.swift in Sources */,
+				B429C2DDD662851E0F8ED07B /* NoteEditorView.swift in Sources */,
+				0052C7F0E5E60134FBE85D86 /* SearchView.swift in Sources */,
+				226D843B0DFE07E952FF0BD4 /* SettingsView.swift in Sources */,
+				89B619BDF65AF77ABCA3A8CA /* StudyHubView.swift in Sources */,
+				25A9BACB40A5F2620EAC24EA /* ToolsOverlays.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		6928CB4DFC00638D4C7D9549 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_ALLOWED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CODE_SIGN_REQUIRED = NO;
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_BITCODE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		EC1BC9BB35F715C868262A4D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_ALLOWED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CODE_SIGN_REQUIRED = NO;
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_BITCODE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		B63826B37DF8DBF65B37E786 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ALLOWED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CODE_SIGN_REQUIRED = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Vellum/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.vellum.notes;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		4FD19A3571B129D6271C0720 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ALLOWED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CODE_SIGN_REQUIRED = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Vellum/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.vellum.notes;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		DF3C91B40F7E072330B7C9C4 /* Build configuration list for PBXProject "Vellum" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6928CB4DFC00638D4C7D9549 /* Debug */,
+				EC1BC9BB35F715C868262A4D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8ECB45DD532227B25FF3A9C6 /* Build configuration list for PBXNativeTarget "Vellum" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B63826B37DF8DBF65B37E786 /* Debug */,
+				4FD19A3571B129D6271C0720 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 720A32FDFA6CC9D11BC15BBE /* Project object */;
+}
