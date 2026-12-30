@@ -6,14 +6,21 @@ enum SidebarDestination: Hashable {
     case settings
 }
 
-/// Adaptive root view: multi-column `NavigationSplitView` on iPad and clean tab/stack
-/// experience on iPhone.
+struct OpenNotebookRequest: Identifiable, Equatable {
+    let id = UUID()
+    let notebook: Notebook
+    let pageID: UUID?
+}
+
+/// Adaptive root view: spacious iPad multi-column `NavigationSplitView` + sleek iPhone `TabView`,
+/// with working deep-link page jumps from Search & Hyperlinks and working Study Hub routing.
 struct ContentView: View {
     @ObservedObject var store: StorageManager
     @ObservedObject var settings: AppSettings
 
     @State private var selectedDestination: SidebarDestination? = .library(.all)
-    @State private var activeNotebook: Notebook?
+    @State private var selectedPhoneTab: Int = 0
+    @State private var openRequest: OpenNotebookRequest?
     @State private var showSearchSheet = false
     @State private var showNewFolderAlert = false
     @State private var newFolderName = ""
@@ -23,22 +30,26 @@ struct ContentView: View {
 
     var body: some View {
         Group {
-            if let openNB = activeNotebook {
+            if let req = openRequest {
                 NavigationStack {
                     NoteEditorView(
                         store: store,
                         settings: settings,
-                        notebook: openNB,
-                        onJumpToNotebook: { targetID, _ in
+                        notebook: store.notebooks.first(where: { $0.id == req.notebook.id }) ?? req.notebook,
+                        initialPageID: req.pageID,
+                        onJumpToNotebook: { targetID, targetPageID in
                             if let found = store.notebooks.first(where: { $0.id == targetID }) {
-                                activeNotebook = found
+                                openRequest = OpenNotebookRequest(notebook: found, pageID: targetPageID)
                             }
                         }
                     )
+                    .id(req.id)
                     .toolbar {
                         ToolbarItem(placement: .navigationBarLeading) {
                             Button {
-                                activeNotebook = nil
+                                withAnimation(VellumTheme.quickSpring) {
+                                    openRequest = nil
+                                }
                             } label: {
                                 Label("Library", systemImage: "chevron.left")
                                     .font(.subheadline.weight(.medium))
@@ -46,24 +57,27 @@ struct ContentView: View {
                         }
                     }
                 }
+                .transition(.opacity)
             } else if sizeClass == .compact {
-                // Sleek iPhone Tab Bar
-                TabView {
+                TabView(selection: $selectedPhoneTab) {
                     NavigationStack {
                         LibraryView(
                             store: store,
                             settings: settings,
                             filter: .all,
-                            onOpenNotebook: { activeNotebook = $0 },
-                            onOpenStudyHub: {},
+                            onOpenNotebook: { nb, pID in openRequest = OpenNotebookRequest(notebook: nb, pageID: pID) },
+                            onSelectFolder: { _ in },
+                            onOpenStudyHub: { selectedPhoneTab = 1 },
                             onOpenSearch: { showSearchSheet = true }
                         )
                     }
+                    .tag(0)
                     .tabItem { Label("Library", systemImage: "books.vertical.fill") }
 
                     NavigationStack {
                         StudyHubView(store: store)
                     }
+                    .tag(1)
                     .tabItem { Label("Study", systemImage: "rectangle.stack.fill") }
 
                     NavigationStack {
@@ -71,20 +85,22 @@ struct ContentView: View {
                             store: store,
                             settings: settings,
                             filter: .favorites,
-                            onOpenNotebook: { activeNotebook = $0 },
-                            onOpenStudyHub: {},
+                            onOpenNotebook: { nb, pID in openRequest = OpenNotebookRequest(notebook: nb, pageID: pID) },
+                            onSelectFolder: { _ in },
+                            onOpenStudyHub: { selectedPhoneTab = 1 },
                             onOpenSearch: { showSearchSheet = true }
                         )
                     }
+                    .tag(2)
                     .tabItem { Label("Favorites", systemImage: "star.fill") }
 
                     NavigationStack {
                         SettingsView(store: store, settings: settings)
                     }
+                    .tag(3)
                     .tabItem { Label("Settings", systemImage: "gearshape.fill") }
                 }
             } else {
-                // Spacious iPad Multi-Column NavigationSplitView
                 NavigationSplitView {
                     sidebarContent
                         .navigationTitle("Vellum")
@@ -96,9 +112,9 @@ struct ContentView: View {
             }
         }
         .sheet(isPresented: $showSearchSheet) {
-            SearchView(store: store) { nbID, _ in
+            SearchView(store: store) { nbID, pageID in
                 if let nb = store.notebooks.first(where: { $0.id == nbID }) {
-                    activeNotebook = nb
+                    openRequest = OpenNotebookRequest(notebook: nb, pageID: pageID)
                 }
             }
         }
@@ -147,7 +163,7 @@ struct ContentView: View {
                     .tag(SidebarDestination.studyHub)
             }
 
-            Section {
+            Section("Folders") {
                 ForEach(store.folders) { folder in
                     Label {
                         Text(folder.name)
@@ -162,17 +178,12 @@ struct ContentView: View {
                         }
                     }
                 }
-                Button {
-                    showNewFolderAlert = true
-                } label: {
-                    Label("New Folder", systemImage: "folder.badge.plus")
-                        .foregroundStyle(VellumTheme.sapphire)
+                Button { showNewFolderAlert = true } label: {
+                    Label("New Folder", systemImage: "folder.badge.plus").foregroundStyle(VellumTheme.sapphire)
                 }
-            } header: {
-                Text("Folders")
             }
 
-            Section {
+            Section("Tags") {
                 ForEach(store.tags) { tag in
                     Label {
                         Text("#\(tag.name)")
@@ -182,14 +193,9 @@ struct ContentView: View {
                     }
                     .tag(SidebarDestination.library(.tag(tag.id)))
                 }
-                Button {
-                    showNewTagAlert = true
-                } label: {
-                    Label("New Tag", systemImage: "plus")
-                        .foregroundStyle(VellumTheme.brass)
+                Button { showNewTagAlert = true } label: {
+                    Label("New Tag", systemImage: "plus").foregroundStyle(VellumTheme.brass)
                 }
-            } header: {
-                Text("Tags")
             }
 
             Section {
@@ -208,7 +214,8 @@ struct ContentView: View {
                 store: store,
                 settings: settings,
                 filter: filter,
-                onOpenNotebook: { activeNotebook = $0 },
+                onOpenNotebook: { nb, pID in openRequest = OpenNotebookRequest(notebook: nb, pageID: pID) },
+                onSelectFolder: { fid in selectedDestination = .library(.folder(fid)) },
                 onOpenStudyHub: { selectedDestination = .studyHub },
                 onOpenSearch: { showSearchSheet = true }
             )

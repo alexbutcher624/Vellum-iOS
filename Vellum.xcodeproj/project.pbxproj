@@ -1,11 +1,9 @@
 // !$*UTF8*$!
 {
 	archiveVersion = 1;
-	classes = {
-	};
+	classes = {};
 	objectVersion = 56;
 	objects = {
-
 /* Begin PBXBuildFile section */
 		950E8F5A3C4319AFF2637F28 /* VellumApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E40730E12FFCE7657C5D6D3A /* VellumApp.swift */; };
 		30D180D84C14000C5C27C8A4 /* FloatingToolbarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3050D874309553E9E3AE4993 /* FloatingToolbarView.swift */; };
@@ -13,6 +11,7 @@
 		0D09BDB23A1F1124896939EB /* PaperTemplateRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F878603EE7AF7594AEBA8936 /* PaperTemplateRenderer.swift */; };
 		B7A3DCBA4E73B3BF2FC8A4E3 /* RulerOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87D651F43CFFAB813FAE44A9 /* RulerOverlayView.swift */; };
 		3B2B56CE1B6DC36D19EA7970 /* VellumCanvasUIView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 208D0607B0B8D051B7F97F0C /* VellumCanvasUIView.swift */; };
+		799E2C520FC071BDD3FB452A /* ZoomWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 095667879D2FE09115C8711E /* ZoomWindowView.swift */; };
 		68BF5DC5509D195033FDEC7A /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A687ADFCF04AFC73E06F765A /* AppSettings.swift */; };
 		43447C3265BD39001424B299 /* NoteModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59442396AD40EB7BCDD61C65 /* NoteModels.swift */; };
 		A892141F57DDAF85D37C6ECA /* AudioSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98528761F5A0F736D51E2D99 /* AudioSyncService.swift */; };
@@ -36,7 +35,6 @@
 		25A9BACB40A5F2620EAC24EA /* ToolsOverlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 260A3031A43489A4E7896D39 /* ToolsOverlays.swift */; };
 		90A6DF1E4850138E97810B97 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3D832F37027A40DA3D7B7526 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
-
 /* Begin PBXFileReference section */
 		E40730E12FFCE7657C5D6D3A /* VellumApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VellumApp.swift"; path = "VellumApp.swift"; sourceTree = "<group>"; };
 		3050D874309553E9E3AE4993 /* FloatingToolbarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "FloatingToolbarView.swift"; path = "FloatingToolbarView.swift"; sourceTree = "<group>"; };
@@ -44,6 +42,7 @@
 		F878603EE7AF7594AEBA8936 /* PaperTemplateRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PaperTemplateRenderer.swift"; path = "PaperTemplateRenderer.swift"; sourceTree = "<group>"; };
 		87D651F43CFFAB813FAE44A9 /* RulerOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "RulerOverlayView.swift"; path = "RulerOverlayView.swift"; sourceTree = "<group>"; };
 		208D0607B0B8D051B7F97F0C /* VellumCanvasUIView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VellumCanvasUIView.swift"; path = "VellumCanvasUIView.swift"; sourceTree = "<group>"; };
+		095667879D2FE09115C8711E /* ZoomWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ZoomWindowView.swift"; path = "ZoomWindowView.swift"; sourceTree = "<group>"; };
 		A687ADFCF04AFC73E06F765A /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AppSettings.swift"; path = "AppSettings.swift"; sourceTree = "<group>"; };
 		59442396AD40EB7BCDD61C65 /* NoteModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NoteModels.swift"; path = "NoteModels.swift"; sourceTree = "<group>"; };
 		98528761F5A0F736D51E2D99 /* AudioSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AudioSyncService.swift"; path = "AudioSyncService.swift"; sourceTree = "<group>"; };
@@ -69,34 +68,12 @@
 		16C2752BDA1D31E4A74E5403 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = Info.plist; sourceTree = "<group>"; };
 		0B236221724AE730F3B28841 /* Vellum.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Vellum.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
-
 /* Begin PBXFrameworksBuildPhase section */
-		8713CA87DC4523FFA24208CC /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
+		8713CA87DC4523FFA24208CC /* Frameworks */ = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
-
 /* Begin PBXGroup section */
-		5FE15EC4AD5C0E4142A48D24 = {
-			isa = PBXGroup;
-			children = (
-				213FA57D7DDC98C50B46E22B /* Vellum */,
-				411BF85B8D633225B32E6A6D /* Products */,
-			);
-			sourceTree = "<group>";
-		};
-		411BF85B8D633225B32E6A6D /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				0B236221724AE730F3B28841 /* Vellum.app */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
+		5FE15EC4AD5C0E4142A48D24 = { isa = PBXGroup; children = ( 213FA57D7DDC98C50B46E22B /* Vellum */, 411BF85B8D633225B32E6A6D /* Products */, ); sourceTree = "<group>"; };
+		411BF85B8D633225B32E6A6D /* Products */ = { isa = PBXGroup; children = ( 0B236221724AE730F3B28841 /* Vellum.app */, ); name = Products; sourceTree = "<group>"; };
 		213FA57D7DDC98C50B46E22B /* Vellum */ = {
 			isa = PBXGroup;
 			children = (
@@ -128,6 +105,7 @@
 				F878603EE7AF7594AEBA8936 /* PaperTemplateRenderer.swift */,
 				87D651F43CFFAB813FAE44A9 /* RulerOverlayView.swift */,
 				208D0607B0B8D051B7F97F0C /* VellumCanvasUIView.swift */,
+				095667879D2FE09115C8711E /* ZoomWindowView.swift */,
 			);
 			path = "Canvas";
 			sourceTree = "<group>";
@@ -182,75 +160,26 @@
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
-
 /* Begin PBXNativeTarget section */
-		8D658BB32E9DC448191B4ACC /* Vellum */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 8ECB45DD532227B25FF3A9C6 /* Build configuration list for PBXNativeTarget "Vellum" */;
-			buildPhases = (
-				BA5EF87A3448B7E3DA998458 /* Sources */,
-				8713CA87DC4523FFA24208CC /* Frameworks */,
-				227791FFFCF7A5BE8922FEFE /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = Vellum;
-			productName = Vellum;
-			productReference = 0B236221724AE730F3B28841 /* Vellum.app */;
-			productType = "com.apple.product-type.application";
-		};
+		8D658BB32E9DC448191B4ACC /* Vellum */ = { isa = PBXNativeTarget; buildConfigurationList = 8ECB45DD532227B25FF3A9C6; buildPhases = ( BA5EF87A3448B7E3DA998458, 8713CA87DC4523FFA24208CC, 227791FFFCF7A5BE8922FEFE, ); buildRules = (); dependencies = (); name = Vellum; productName = Vellum; productReference = 0B236221724AE730F3B28841; productType = "com.apple.product-type.application"; };
 /* End PBXNativeTarget section */
-
 /* Begin PBXProject section */
-		720A32FDFA6CC9D11BC15BBE /* Project object */ = {
-			isa = PBXProject;
-			attributes = {
-				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 1500;
-				LastUpgradeCheck = 1500;
-			};
-			buildConfigurationList = DF3C91B40F7E072330B7C9C4 /* Build configuration list for PBXProject "Vellum" */;
-			compatibilityVersion = "Xcode 14.0";
-			developmentRegion = en;
-			hasScannedForEncodings = 0;
-			knownRegions = (
-				en,
-				Base,
-			);
-			mainGroup = 5FE15EC4AD5C0E4142A48D24;
-			productRefGroup = 411BF85B8D633225B32E6A6D /* Products */;
-			projectDirPath = "";
-			projectRoot = "";
-			targets = (
-				8D658BB32E9DC448191B4ACC /* Vellum */,
-			);
-		};
+		720A32FDFA6CC9D11BC15BBE /* Project object */ = { isa = PBXProject; attributes = { BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1500; LastUpgradeCheck = 1500; }; buildConfigurationList = DF3C91B40F7E072330B7C9C4; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = ( en, Base, ); mainGroup = 5FE15EC4AD5C0E4142A48D24; productRefGroup = 411BF85B8D633225B32E6A6D; projectDirPath = ""; projectRoot = ""; targets = ( 8D658BB32E9DC448191B4ACC, ); };
 /* End PBXProject section */
-
 /* Begin PBXResourcesBuildPhase section */
-		227791FFFCF7A5BE8922FEFE /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
+		227791FFFCF7A5BE8922FEFE /* Resources */ = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (
 				90A6DF1E4850138E97810B97 /* Assets.xcassets in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
+			); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
-
 /* Begin PBXSourcesBuildPhase section */
-		BA5EF87A3448B7E3DA998458 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
+		BA5EF87A3448B7E3DA998458 /* Sources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (
 				950E8F5A3C4319AFF2637F28 /* VellumApp.swift in Sources */,
 				30D180D84C14000C5C27C8A4 /* FloatingToolbarView.swift in Sources */,
 				35F4C0B01519A6A2CA825284 /* InkRenderer.swift in Sources */,
 				0D09BDB23A1F1124896939EB /* PaperTemplateRenderer.swift in Sources */,
 				B7A3DCBA4E73B3BF2FC8A4E3 /* RulerOverlayView.swift in Sources */,
 				3B2B56CE1B6DC36D19EA7970 /* VellumCanvasUIView.swift in Sources */,
+				799E2C520FC071BDD3FB452A /* ZoomWindowView.swift in Sources */,
 				68BF5DC5509D195033FDEC7A /* AppSettings.swift in Sources */,
 				43447C3265BD39001424B299 /* NoteModels.swift in Sources */,
 				A892141F57DDAF85D37C6ECA /* AudioSyncService.swift in Sources */,
@@ -272,122 +201,18 @@
 				226D843B0DFE07E952FF0BD4 /* SettingsView.swift in Sources */,
 				89B619BDF65AF77ABCA3A8CA /* StudyHubView.swift in Sources */,
 				25A9BACB40A5F2620EAC24EA /* ToolsOverlays.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
+			); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
-
 /* Begin XCBuildConfiguration section */
-		6928CB4DFC00638D4C7D9549 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CODE_SIGN_ALLOWED = NO;
-				CODE_SIGN_IDENTITY = "";
-				CODE_SIGN_REQUIRED = NO;
-				CODE_SIGN_STYLE = Manual;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = "";
-				ENABLE_BITCODE = NO;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-				ONLY_ACTIVE_ARCH = YES;
-				SDKROOT = iphoneos;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-			};
-			name = Debug;
-		};
-		EC1BC9BB35F715C868262A4D /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CODE_SIGN_ALLOWED = NO;
-				CODE_SIGN_IDENTITY = "";
-				CODE_SIGN_REQUIRED = NO;
-				CODE_SIGN_STYLE = Manual;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = "";
-				ENABLE_BITCODE = NO;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				SDKROOT = iphoneos;
-				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_VERSION = 5.0;
-			};
-			name = Release;
-		};
-		B63826B37DF8DBF65B37E786 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ALLOWED = NO;
-				CODE_SIGN_IDENTITY = "";
-				CODE_SIGN_REQUIRED = NO;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Vellum/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = app.vellum.notes;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_STRICT_CONCURRENCY = minimal;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		4FD19A3571B129D6271C0720 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ALLOWED = NO;
-				CODE_SIGN_IDENTITY = "";
-				CODE_SIGN_REQUIRED = NO;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Vellum/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = app.vellum.notes;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_STRICT_CONCURRENCY = minimal;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
+		6928CB4DFC00638D4C7D9549 /* Debug */ = { isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; CODE_SIGN_ALLOWED = NO; CODE_SIGN_IDENTITY = ""; CODE_SIGN_REQUIRED = NO; CODE_SIGN_STYLE = Manual; DEVELOPMENT_TEAM = ""; ENABLE_BITCODE = NO; IPHONEOS_DEPLOYMENT_TARGET = 16.0; ONLY_ACTIVE_ARCH = YES; SDKROOT = iphoneos; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_VERSION = 5.0; }; name = Debug; };
+		EC1BC9BB35F715C868262A4D /* Release */ = { isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; CODE_SIGN_ALLOWED = NO; CODE_SIGN_IDENTITY = ""; CODE_SIGN_REQUIRED = NO; CODE_SIGN_STYLE = Manual; DEVELOPMENT_TEAM = ""; ENABLE_BITCODE = NO; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; SWIFT_COMPILATION_MODE = wholemodule; SWIFT_OPTIMIZATION_LEVEL = "-O"; SWIFT_VERSION = 5.0; }; name = Release; };
+		B63826B37DF8DBF65B37E786 /* Debug */ = { isa = XCBuildConfiguration; buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; CODE_SIGN_ALLOWED = NO; CODE_SIGN_IDENTITY = ""; CODE_SIGN_REQUIRED = NO; CURRENT_PROJECT_VERSION = 2; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Vellum/Info.plist; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; MARKETING_VERSION = 2.0.0; PRODUCT_BUNDLE_IDENTIFIER = app.vellum.notes; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_STRICT_CONCURRENCY = minimal; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+		4FD19A3571B129D6271C0720 /* Release */ = { isa = XCBuildConfiguration; buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; CODE_SIGN_ALLOWED = NO; CODE_SIGN_IDENTITY = ""; CODE_SIGN_REQUIRED = NO; CURRENT_PROJECT_VERSION = 2; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Vellum/Info.plist; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; MARKETING_VERSION = 2.0.0; PRODUCT_BUNDLE_IDENTIFIER = app.vellum.notes; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_STRICT_CONCURRENCY = minimal; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Release; };
 /* End XCBuildConfiguration section */
-
 /* Begin XCConfigurationList section */
-		DF3C91B40F7E072330B7C9C4 /* Build configuration list for PBXProject "Vellum" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				6928CB4DFC00638D4C7D9549 /* Debug */,
-				EC1BC9BB35F715C868262A4D /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		8ECB45DD532227B25FF3A9C6 /* Build configuration list for PBXNativeTarget "Vellum" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				B63826B37DF8DBF65B37E786 /* Debug */,
-				4FD19A3571B129D6271C0720 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
+		DF3C91B40F7E072330B7C9C4 = { isa = XCConfigurationList; buildConfigurations = ( 6928CB4DFC00638D4C7D9549, EC1BC9BB35F715C868262A4D, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		8ECB45DD532227B25FF3A9C6 = { isa = XCConfigurationList; buildConfigurations = ( B63826B37DF8DBF65B37E786, 4FD19A3571B129D6271C0720, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 	};
-	rootObject = 720A32FDFA6CC9D11BC15BBE /* Project object */;
+	rootObject = 720A32FDFA6CC9D11BC15BBE;
 }

@@ -1,57 +1,64 @@
 import SwiftUI
 import UIKit
 
-/// Vellum's editorial design system: warm alabaster & obsidian surfaces paired with
-/// archival sapphire-indigo ink and brushed brass highlights.
+/// Vellum 2.0 editorial studio design system: crisp gallery surfaces, refined ink depth,
+/// warm brass accents, and ultra-clean hairline chrome inspired by luxury physical stationery.
 enum VellumTheme {
     // MARK: - Brand Palette
-    static let sapphire = Color(light: UIColor(hex: 0x2B50EC), dark: UIColor(hex: 0x5E81FF))
-    static let brass = Color(light: UIColor(hex: 0xC88A2E), dark: UIColor(hex: 0xE5AD54))
-    static let sage = Color(light: UIColor(hex: 0x2A8C6A), dark: UIColor(hex: 0x4AC298))
-    static let vermilion = Color(light: UIColor(hex: 0xD14B3F), dark: UIColor(hex: 0xF06E62))
-    static let plum = Color(light: UIColor(hex: 0x6B4C9A), dark: UIColor(hex: 0x9E7FD1))
+    static let sapphire = Color(light: UIColor(hex: 0x2648E5), dark: UIColor(hex: 0x678BFF))
+    static let sapphireSoft = Color(light: UIColor(hex: 0x2648E5, alpha: 0.11), dark: UIColor(hex: 0x678BFF, alpha: 0.18))
+    static let brass = Color(light: UIColor(hex: 0xB87B22), dark: UIColor(hex: 0xEAB354))
+    static let sage = Color(light: UIColor(hex: 0x1F8A62), dark: UIColor(hex: 0x45C997))
+    static let vermilion = Color(light: UIColor(hex: 0xD64236), dark: UIColor(hex: 0xF57165))
+    static let plum = Color(light: UIColor(hex: 0x6D48A8), dark: UIColor(hex: 0xA984E3))
 
-    // MARK: - Surfaces
-    static let appBackground = Color(light: UIColor(hex: 0xF5F2EB), dark: UIColor(hex: 0x0F1115))
-    static let surfacePrimary = Color(light: UIColor(hex: 0xFFFFFF), dark: UIColor(hex: 0x181B21))
-    static let surfaceSecondary = Color(light: UIColor(hex: 0xECE8DE), dark: UIColor(hex: 0x21252D))
-    static let surfaceElevated = Color(light: UIColor(hex: 0xFDFBF7), dark: UIColor(hex: 0x262B35))
-    static let hairline = Color(light: UIColor(hex: 0x1A1A1F, alpha: 0.08), dark: UIColor(hex: 0xFFFFFF, alpha: 0.09))
-    static let subtleBorder = Color(light: UIColor(hex: 0x1A1A1F, alpha: 0.12), dark: UIColor(hex: 0xFFFFFF, alpha: 0.14))
+    // MARK: - Studio Surfaces
+    static let appBackground = Color(light: UIColor(hex: 0xF3F0EA), dark: UIColor(hex: 0x0C0E12))
+    static let deskSurface = Color(light: UIColor(hex: 0xE6E2D9), dark: UIColor(hex: 0x13161C))
+    static let surfacePrimary = Color(light: UIColor(hex: 0xFFFFFF), dark: UIColor(hex: 0x181B22))
+    static let surfaceSecondary = Color(light: UIColor(hex: 0xECE8DF), dark: UIColor(hex: 0x222630))
+    static let surfaceElevated = Color(light: UIColor(hex: 0xFCFBF8), dark: UIColor(hex: 0x272C37))
+    static let chromeBackground = Color(light: UIColor(hex: 0xFAF8F4, alpha: 0.88), dark: UIColor(hex: 0x161920, alpha: 0.88))
+    static let hairline = Color(light: UIColor(hex: 0x18181D, alpha: 0.08), dark: UIColor(hex: 0xFFFFFF, alpha: 0.09))
+    static let subtleBorder = Color(light: UIColor(hex: 0x18181D, alpha: 0.14), dark: UIColor(hex: 0xFFFFFF, alpha: 0.16))
 
     // MARK: - Typography Ink
-    static let inkPrimary = Color(light: UIColor(hex: 0x1A1A1F), dark: UIColor(hex: 0xF2EFE9))
-    static let inkSecondary = Color(light: UIColor(hex: 0x61606B), dark: UIColor(hex: 0xA0A1AD))
-    static let inkTertiary = Color(light: UIColor(hex: 0x8F8E99), dark: UIColor(hex: 0x6D6F7A))
+    static let inkPrimary = Color(light: UIColor(hex: 0x18181D), dark: UIColor(hex: 0xF4F1EC))
+    static let inkSecondary = Color(light: UIColor(hex: 0x5E5D68), dark: UIColor(hex: 0x9FA2B0))
+    static let inkTertiary = Color(light: UIColor(hex: 0x8F8E99), dark: UIColor(hex: 0x676B78))
 
-    // MARK: - Ink Palette Swatches (Curated for calm study aesthetics)
+    // MARK: - Curated Ink & Highlighter Swatches
     static let inkSwatches: [String] = [
-        "#1A1A1F", // Archival Charcoal
-        "#2B50EC", // Sapphire Ink
-        "#0F5132", // Forest Fountain
-        "#9B2C2C", // Oxblood Red
-        "#6B4C9A", // Amethyst
-        "#C88A2E", // Warm Brass
-        "#0B7285", // Deep Teal
-        "#D9480F", // Burnt Sienna
-        "#FFFFFF", // Chalk White
-        "#64748B", // Slate Gray
-        "#E11D48", // Crimson Note
-        "#2563EB"  // Cobalt
+        "#18181D", // Archival Ink
+        "#2648E5", // Royal Sapphire
+        "#1F5E3B", // Hunter Green
+        "#A32929", // Oxblood
+        "#6D48A8", // Imperial Plum
+        "#B87B22", // Brushed Brass
+        "#0C6E82", // Deep Peacock
+        "#C84E1B", // Terracotta Ink
+        "#475569", // Graphite Slate
+        "#D91E5B", // Studio Rose
+        "#0284C7", // Cerulean
+        "#FFFFFF"  // Chalk White
     ]
 
     static let highlighterSwatches: [String] = [
         "#FDE047", // Lemon Vellum
-        "#86EFAC", // Sage Glow
-        "#93C5FD", // Sky Wash
-        "#FDBA74", // Apricot
-        "#F9A8D4", // Rose Quartz
+        "#86EFAC", // Mint Study
+        "#93C5FD", // Cornflower
+        "#FDBA74", // Soft Peach
+        "#F9A8D4", // Blossom
         "#C4B5FD", // Lavender
-        "#67E8F9", // Aqua Mist
-        "#E2E8F0"  // Soft Gray
+        "#67E8F9", // Glacier
+        "#CBD5E1"  // Neutral Marker
     ]
 
-    // MARK: - Fonts
+    static let coverFilterColors: [String] = [
+        "#2648E5", "#1F8A62", "#B87B22", "#D64236", "#6D48A8", "#0C6E82", "#475569"
+    ]
+
+    // MARK: - Typography Helpers
     static func serifTitle(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
         .system(size: size, weight: weight, design: .serif)
     }
@@ -64,31 +71,31 @@ enum VellumTheme {
         .system(size: size, weight: weight, design: .monospaced)
     }
 
-    // MARK: - Corner Radii
-    static let radiusSM: CGFloat = 8
+    // MARK: - Motion
+    static let quickSpring = Animation.spring(response: 0.26, dampingFraction: 0.82)
+    static let gentleSpring = Animation.spring(response: 0.36, dampingFraction: 0.84)
+
+    // MARK: - Radii
+    static let radiusSM: CGFloat = 9
     static let radiusMD: CGFloat = 14
     static let radiusLG: CGFloat = 20
     static let radiusXL: CGFloat = 26
 
     // MARK: - Haptics
     static func lightImpact() {
-        let generator = UIImpactFeedbackGenerator(style: .light)
-        generator.impactOccurred()
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 
     static func softImpact() {
-        let generator = UIImpactFeedbackGenerator(style: .soft)
-        generator.impactOccurred()
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
     }
 
     static func selectionHaptic() {
-        let generator = UISelectionFeedbackGenerator()
-        generator.selectionChanged()
+        UISelectionFeedbackGenerator().selectionChanged()
     }
 
     static func successHaptic() {
-        let generator = UINotificationFeedbackGenerator()
-        generator.notificationOccurred(.success)
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 }
 
@@ -103,10 +110,8 @@ extension UIColor {
 
     convenience init(hexString: String, alpha: CGFloat = 1.0) {
         var cleaned = hexString.trimmingCharacters(in: .whitespacesAndNewlines)
-        if cleaned.hasPrefix("#") {
-            cleaned.removeFirst()
-        }
-        var rgbValue: UInt64 = 0x1A1A1F
+        if cleaned.hasPrefix("#") { cleaned.removeFirst() }
+        var rgbValue: UInt64 = 0x18181D
         Scanner(string: cleaned).scanHexInt64(&rgbValue)
         let r = CGFloat((rgbValue & 0xFF0000) >> 16) / 255.0
         let g = CGFloat((rgbValue & 0x00FF00) >> 8) / 255.0
@@ -115,23 +120,18 @@ extension UIColor {
     }
 
     var hexString: String {
-        var r: CGFloat = 0
-        var g: CGFloat = 0
-        var b: CGFloat = 0
-        var a: CGFloat = 0
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         getRed(&r, green: &g, blue: &b, alpha: &a)
-        let rgb = (Int(round(r * 255)) << 16) | (Int(round(g * 255)) << 8) | Int(round(b * 255))
+        let rgb = (Int(round(max(0, min(1, r)) * 255)) << 16)
+            | (Int(round(max(0, min(1, g)) * 255)) << 8)
+            | Int(round(max(0, min(1, b)) * 255))
         return String(format: "#%06X", rgb)
     }
 
     var isDarkColor: Bool {
-        var r: CGFloat = 0
-        var g: CGFloat = 0
-        var b: CGFloat = 0
-        var a: CGFloat = 0
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         getRed(&r, green: &g, blue: &b, alpha: &a)
-        let luminance = 0.299 * r + 0.587 * g + 0.114 * b
-        return luminance < 0.5
+        return (0.299 * r + 0.587 * g + 0.114 * b) < 0.5
     }
 }
 
@@ -151,7 +151,7 @@ extension Color {
     }
 }
 
-// MARK: - View Modifiers
+// MARK: - Elevated Modifiers
 struct VellumCardModifier: ViewModifier {
     var cornerRadius: CGFloat = VellumTheme.radiusMD
     var fill: Color = VellumTheme.surfacePrimary
@@ -166,20 +166,21 @@ struct VellumCardModifier: ViewModifier {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .strokeBorder(VellumTheme.hairline, lineWidth: 1)
             )
+            .shadow(color: Color.black.opacity(0.04), radius: 8, x: 0, y: 3)
     }
 }
 
 struct VellumGlassPillModifier: ViewModifier {
-    var cornerRadius: CGFloat = 24
+    var cornerRadius: CGFloat = 22
 
     func body(content: Content) -> some View {
         content
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .strokeBorder(VellumTheme.subtleBorder, lineWidth: 0.75)
             )
-            .shadow(color: Color.black.opacity(0.12), radius: 18, x: 0, y: 8)
+            .shadow(color: Color.black.opacity(0.14), radius: 20, x: 0, y: 8)
     }
 }
 
@@ -188,7 +189,7 @@ extension View {
         modifier(VellumCardModifier(cornerRadius: cornerRadius, fill: fill))
     }
 
-    func vellumGlassPill(cornerRadius: CGFloat = 24) -> some View {
+    func vellumGlassPill(cornerRadius: CGFloat = 22) -> some View {
         modifier(VellumGlassPillModifier(cornerRadius: cornerRadius))
     }
 }

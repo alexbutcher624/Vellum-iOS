@@ -1,7 +1,30 @@
 import SwiftUI
+import UIKit
 
-/// Studio-quality notebook creator with live cover preview, 22 templates, 8 paper tones,
-/// page orientation, and infinite whiteboard toggle.
+/// Live mini-rendered vector paper template preview thumbnail for NewNotebookSheet.
+struct TemplatePreviewThumbnail: View {
+    let template: PaperTemplate
+    let tone: PaperTone
+
+    var body: some View {
+        let img = renderMini()
+        Image(uiImage: img)
+            .resizable()
+            .scaledToFit()
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+    }
+
+    private func renderMini() -> UIImage {
+        let size = CGSize(width: 164, height: 212)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        return renderer.image { ctx in
+            ctx.cgContext.scaleBy(x: 0.2, y: 0.2)
+            PaperTemplateRenderer.draw(template: template, tone: tone, in: ctx.cgContext, rect: CGRect(x: 0, y: 0, width: 820, height: 1060))
+        }
+    }
+}
+
+/// Studio-quality notebook creator featuring real vector mini-rendered template previews!
 struct NewNotebookSheet: View {
     @ObservedObject var store: StorageManager
     var defaultFolderID: UUID?
@@ -21,7 +44,6 @@ struct NewNotebookSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                // Live Preview Header
                 Section {
                     HStack(spacing: 18) {
                         NotebookCoverArt(
@@ -39,7 +61,7 @@ struct NewNotebookSheet: View {
                         VStack(alignment: .leading, spacing: 10) {
                             TextField("Notebook Title", text: $title)
                                 .font(VellumTheme.serifTitle(20))
-                            TextField("Subtitle or course code (optional)", text: $subtitle)
+                            TextField("Course or subtitle (optional)", text: $subtitle)
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                             Toggle("Infinite Whiteboard", isOn: $isWhiteboard)
@@ -49,26 +71,19 @@ struct NewNotebookSheet: View {
                     .padding(.vertical, 6)
                 }
 
-                // Cover Style Swatches
                 Section("Cover Edition") {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
                             ForEach(CoverStyle.allCases) { style in
                                 Button {
-                                    coverStyle = style
-                                    VellumTheme.selectionHaptic()
+                                    coverStyle = style; VellumTheme.selectionHaptic()
                                 } label: {
                                     VStack(spacing: 4) {
                                         RoundedRectangle(cornerRadius: 8)
-                                            .fill(Color(hexString: style.primaryHex))
+                                            .fill(LinearGradient(colors: [Color(hexString: style.primaryHex), Color(hexString: style.secondaryHex)], startPoint: .topLeading, endPoint: .bottomTrailing))
                                             .frame(width: 44, height: 56)
-                                            .overlay(
-                                                RoundedRectangle(cornerRadius: 8)
-                                                    .strokeBorder(coverStyle == style ? VellumTheme.sapphire : Color.black.opacity(0.15), lineWidth: coverStyle == style ? 3 : 1)
-                                            )
-                                        Text(style.displayName)
-                                            .font(.system(size: 10))
-                                            .foregroundStyle(VellumTheme.inkPrimary)
+                                            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(coverStyle == style ? VellumTheme.sapphire : Color.black.opacity(0.15), lineWidth: coverStyle == style ? 3 : 1))
+                                        Text(style.displayName).font(.system(size: 10)).foregroundStyle(VellumTheme.inkPrimary)
                                     }
                                 }
                                 .buttonStyle(.plain)
@@ -78,26 +93,19 @@ struct NewNotebookSheet: View {
                     }
                 }
 
-                // Paper Tone
                 Section("Paper Tone") {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
                             ForEach(PaperTone.allCases) { tone in
                                 Button {
-                                    paperTone = tone
-                                    VellumTheme.selectionHaptic()
+                                    paperTone = tone; VellumTheme.selectionHaptic()
                                 } label: {
                                     VStack(spacing: 4) {
                                         RoundedRectangle(cornerRadius: 8)
                                             .fill(Color(hexString: tone.backgroundHex))
                                             .frame(width: 48, height: 34)
-                                            .overlay(
-                                                RoundedRectangle(cornerRadius: 8)
-                                                    .strokeBorder(paperTone == tone ? VellumTheme.sapphire : Color.gray.opacity(0.35), lineWidth: paperTone == tone ? 2.5 : 1)
-                                            )
-                                        Text(tone.displayName)
-                                            .font(.system(size: 10))
-                                            .foregroundStyle(VellumTheme.inkPrimary)
+                                            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(paperTone == tone ? VellumTheme.sapphire : Color.gray.opacity(0.35), lineWidth: paperTone == tone ? 2.5 : 1))
+                                        Text(tone.displayName).font(.system(size: 10)).foregroundStyle(VellumTheme.inkPrimary)
                                     }
                                 }
                                 .buttonStyle(.plain)
@@ -107,54 +115,46 @@ struct NewNotebookSheet: View {
                     }
                 }
 
-                // Template Picker
-                Section("Paper Template (22 Styles)") {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 98), spacing: 10)], spacing: 10) {
+                Section("Paper Template (Live Previews)") {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 12)], spacing: 14) {
                         ForEach(PaperTemplate.allCases) { tmpl in
                             Button {
-                                template = tmpl
-                                VellumTheme.selectionHaptic()
+                                template = tmpl; VellumTheme.selectionHaptic()
                             } label: {
                                 VStack(spacing: 5) {
-                                    Image(systemName: tmpl.systemIcon)
-                                        .font(.system(size: 20))
-                                        .foregroundStyle(template == tmpl ? .white : VellumTheme.sapphire)
-                                        .frame(maxWidth: .infinity)
-                                        .frame(height: 44)
-                                        .background(
-                                            RoundedRectangle(cornerRadius: 10)
-                                                .fill(template == tmpl ? VellumTheme.sapphire : VellumTheme.surfaceSecondary)
+                                    TemplatePreviewThumbnail(template: tmpl, tone: paperTone)
+                                        .frame(width: 74, height: 96)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                                .strokeBorder(template == tmpl ? VellumTheme.sapphire : Color.black.opacity(0.14), lineWidth: template == tmpl ? 3 : 1)
                                         )
+                                        .shadow(color: .black.opacity(0.08), radius: 4, y: 2)
                                     Text(tmpl.displayName)
-                                        .font(.system(size: 11, weight: .medium))
-                                        .foregroundStyle(VellumTheme.inkPrimary)
+                                        .font(.system(size: 10, weight: template == tmpl ? .bold : .medium))
+                                        .foregroundStyle(template == tmpl ? VellumTheme.sapphire : VellumTheme.inkPrimary)
                                         .lineLimit(1)
                                 }
                             }
                             .buttonStyle(.plain)
                         }
                     }
-                    .padding(.vertical, 4)
+                    .padding(.vertical, 6)
                 }
 
                 if !isWhiteboard {
                     Section("Orientation") {
                         Picker("Page Orientation", selection: $orientation) {
-                            ForEach(PageOrientation.allCases) { o in
-                                Text(o.displayName).tag(o)
-                            }
+                            ForEach(PageOrientation.allCases) { o in Text(o.displayName).tag(o) }
                         }
                         .pickerStyle(.segmented)
                     }
                 }
 
-                if !store.folders.isEmpty {
+                if !store.folders.isEmpty || !store.tags.isEmpty {
                     Section("Folder & Tags") {
                         Picker("Folder", selection: $selectedFolderID) {
                             Text("None (Top Level)").tag(UUID?.none)
-                            ForEach(store.folders) { folder in
-                                Text(folder.name).tag(UUID?.some(folder.id))
-                            }
+                            ForEach(store.folders) { folder in Text(folder.name).tag(UUID?.some(folder.id)) }
                         }
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
@@ -166,8 +166,7 @@ struct NewNotebookSheet: View {
                                         Text("#\(tag.name)")
                                             .font(.caption.weight(.medium))
                                             .foregroundStyle(active ? .white : Color(hexString: tag.colorHex))
-                                            .padding(.horizontal, 10)
-                                            .padding(.vertical, 5)
+                                            .padding(.horizontal, 10).padding(.vertical, 5)
                                             .background(active ? Color(hexString: tag.colorHex) : Color(hexString: tag.colorHex).opacity(0.14), in: Capsule())
                                     }
                                     .buttonStyle(.plain)
@@ -180,9 +179,7 @@ struct NewNotebookSheet: View {
             .navigationTitle("New Notebook")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Create") {
                         let nb = store.createNotebook(
@@ -203,9 +200,7 @@ struct NewNotebookSheet: View {
                     .fontWeight(.semibold)
                 }
             }
-            .onAppear {
-                selectedFolderID = defaultFolderID
-            }
+            .onAppear { selectedFolderID = defaultFolderID }
         }
     }
 }

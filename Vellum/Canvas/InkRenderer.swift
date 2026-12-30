@@ -266,6 +266,7 @@ enum InkRenderer {
         }
 
         let r = shape.rect
+        let fillColor = color.withAlphaComponent(0.18)
         switch shape.kind {
         case .line:
             ctx.move(to: shape.startPoint)
@@ -279,14 +280,17 @@ enum InkRenderer {
             drawArrow(from: shape.startPoint, to: shape.endPoint, doubleEnded: true, width: width, in: ctx)
 
         case .rectangle:
+            if shape.filled { ctx.setFillColor(fillColor.cgColor); ctx.fill(r) }
             ctx.stroke(r)
 
         case .roundedRectangle:
             let path = UIBezierPath(roundedRect: r, cornerRadius: min(22, min(r.width, r.height) * 0.18))
+            if shape.filled { ctx.addPath(path.cgPath); ctx.setFillColor(fillColor.cgColor); ctx.fillPath() }
             ctx.addPath(path.cgPath)
             ctx.strokePath()
 
         case .ellipse:
+            if shape.filled { ctx.setFillColor(fillColor.cgColor); ctx.fillEllipse(in: r) }
             ctx.strokeEllipse(in: r)
 
         case .triangle:
@@ -294,7 +298,7 @@ enum InkRenderer {
             ctx.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
             ctx.addLine(to: CGPoint(x: r.minX, y: r.maxY))
             ctx.closePath()
-            ctx.strokePath()
+            if shape.filled { ctx.setFillColor(fillColor.cgColor); ctx.drawPath(using: .fillStroke) } else { ctx.strokePath() }
 
         case .diamond:
             ctx.move(to: CGPoint(x: r.midX, y: r.minY))
@@ -302,7 +306,7 @@ enum InkRenderer {
             ctx.addLine(to: CGPoint(x: r.midX, y: r.maxY))
             ctx.addLine(to: CGPoint(x: r.minX, y: r.midY))
             ctx.closePath()
-            ctx.strokePath()
+            if shape.filled { ctx.setFillColor(fillColor.cgColor); ctx.drawPath(using: .fillStroke) } else { ctx.strokePath() }
 
         case .star:
             let center = CGPoint(x: r.midX, y: r.midY)
@@ -315,7 +319,7 @@ enum InkRenderer {
                 if i == 0 { ctx.move(to: pt) } else { ctx.addLine(to: pt) }
             }
             ctx.closePath()
-            ctx.strokePath()
+            if shape.filled { ctx.setFillColor(fillColor.cgColor); ctx.drawPath(using: .fillStroke) } else { ctx.strokePath() }
         }
     }
 

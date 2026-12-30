@@ -8,7 +8,7 @@ struct Folder: Identifiable, Codable, Hashable {
     var name: String
     var parentID: UUID? = nil
     var iconName: String = "folder.fill"
-    var colorHex: String = "#2B50EC"
+    var colorHex: String = "#2648E5"
     var createdAt: Date = Date()
     var sortOrder: Int = 0
 }
@@ -16,7 +16,7 @@ struct Folder: Identifiable, Codable, Hashable {
 struct TagItem: Identifiable, Codable, Hashable {
     var id: UUID = UUID()
     var name: String
-    var colorHex: String = "#C88A2E"
+    var colorHex: String = "#B87B22"
 }
 
 // MARK: - Paper Templates & Covers
@@ -53,8 +53,8 @@ enum PaperTemplate: String, CaseIterable, Codable, Identifiable {
         case .ruledNarrow: return "Narrow Ruled"
         case .ruledCollege: return "College Ruled"
         case .ruledWide: return "Wide Ruled"
-        case .gridSmall: return "Fine Grid (4mm)"
-        case .gridMedium: return "Graph Grid (6mm)"
+        case .gridSmall: return "Fine Grid"
+        case .gridMedium: return "Graph Grid"
         case .gridEngineering: return "Engineering"
         case .dotted: return "Dot Grid"
         case .isometric: return "Isometric"
@@ -136,26 +136,26 @@ enum PaperTone: String, CaseIterable, Codable, Identifiable {
     var backgroundHex: String {
         switch self {
         case .pureWhite: return "#FFFFFF"
-        case .warmAlabaster: return "#FAF8F4"
-        case .archivalCream: return "#F5EEDB"
-        case .sageTint: return "#EFF4F0"
+        case .warmAlabaster: return "#FCFBF7"
+        case .archivalCream: return "#F6EFE0"
+        case .sageTint: return "#EEF5F0"
         case .sepia: return "#EDE0C8"
-        case .blueprint: return "#16335B"
-        case .charcoal: return "#1E2128"
-        case .midnight: return "#101218"
+        case .blueprint: return "#15325A"
+        case .charcoal: return "#1D2027"
+        case .midnight: return "#0F1117"
         }
     }
 
     var lineHex: String {
         switch self {
         case .pureWhite: return "#CBD5E1"
-        case .warmAlabaster: return "#D4CEC2"
+        case .warmAlabaster: return "#D6CFC1"
         case .archivalCream: return "#CFC3A9"
-        case .sageTint: return "#B9CEC0"
-        case .sepia: return "#C4B190"
+        case .sageTint: return "#B7CEC0"
+        case .sepia: return "#C2AF8C"
         case .blueprint: return "#4C7BB5"
-        case .charcoal: return "#373D4A"
-        case .midnight: return "#282D3B"
+        case .charcoal: return "#373E4D"
+        case .midnight: return "#282E3D"
         }
     }
 
@@ -167,7 +167,7 @@ enum PaperTone: String, CaseIterable, Codable, Identifiable {
     }
 
     var defaultInkHex: String {
-        isDark ? "#F2EFE9" : "#1A1A1F"
+        isDark ? "#F4F1EC" : "#18181D"
     }
 }
 
@@ -212,37 +212,56 @@ enum CoverStyle: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .midnightIndigo: return "#1B264F"
         case .leatherEspresso: return "#3E2A22"
-        case .sageLinen: return "#527060"
-        case .terracotta: return "#9E4F3E"
-        case .brassParchment: return "#E8DEC8"
-        case .slateMinimal: return "#334155"
-        case .deepForest: return "#1B3B32"
-        case .royalPlum: return "#442C5E"
-        case .dustyRose: return "#9A6271"
-        case .oceanBlueprint: return "#164E63"
-        case .obsidianGold: return "#14161C"
-        case .kraftPaper: return "#B58E63"
-        case .glacierMist: return "#DCE5ED"
-        case .auroraDusk: return "#2C2E66"
+        case .sageLinen: return "#4B6959"
+        case .terracotta: return "#9E4B3A"
+        case .brassParchment: return "#EAE0CB"
+        case .slateMinimal: return "#2F3D50"
+        case .deepForest: return "#17372E"
+        case .royalPlum: return "#41295B"
+        case .dustyRose: return "#945968"
+        case .oceanBlueprint: return "#124A5F"
+        case .obsidianGold: return "#14161D"
+        case .kraftPaper: return "#B28A5D"
+        case .glacierMist: return "#D9E4EE"
+        case .auroraDusk: return "#2A2C63"
+        }
+    }
+
+    var secondaryHex: String {
+        switch self {
+        case .midnightIndigo: return "#2E3F80"
+        case .leatherEspresso: return "#5A3D31"
+        case .sageLinen: return "#6E8E7D"
+        case .terracotta: return "#C46B57"
+        case .brassParchment: return "#F5EFE0"
+        case .slateMinimal: return "#475569"
+        case .deepForest: return "#255748"
+        case .royalPlum: return "#633E8C"
+        case .dustyRose: return "#B87888"
+        case .oceanBlueprint: return "#1D6F8A"
+        case .obsidianGold: return "#262B38"
+        case .kraftPaper: return "#CAA478"
+        case .glacierMist: return "#EDF3F8"
+        case .auroraDusk: return "#5154A6"
         }
     }
 
     var accentHex: String {
         switch self {
-        case .midnightIndigo: return "#E5AD54"
-        case .leatherEspresso: return "#D4A373"
-        case .sageLinen: return "#E9EFEA"
-        case .terracotta: return "#F3D5C1"
-        case .brassParchment: return "#2B50EC"
-        case .slateMinimal: return "#CBD5E1"
-        case .deepForest: return "#C8D5B9"
-        case .royalPlum: return "#E2D4F0"
-        case .dustyRose: return "#F8E5EA"
+        case .midnightIndigo: return "#EAB354"
+        case .leatherEspresso: return "#DEB285"
+        case .sageLinen: return "#EEF3EF"
+        case .terracotta: return "#F6DDD0"
+        case .brassParchment: return "#2648E5"
+        case .slateMinimal: return "#D6DFE9"
+        case .deepForest: return "#CBE0C1"
+        case .royalPlum: return "#E5D8F5"
+        case .dustyRose: return "#FAE7EC"
         case .oceanBlueprint: return "#A5F3FC"
-        case .obsidianGold: return "#E5AD54"
-        case .kraftPaper: return "#3E2A1A"
+        case .obsidianGold: return "#EAB354"
+        case .kraftPaper: return "#3A2618"
         case .glacierMist: return "#1E3A5F"
-        case .auroraDusk: return "#8B9EFF"
+        case .auroraDusk: return "#A5B4FC"
         }
     }
 
@@ -274,6 +293,32 @@ enum PageOrientation: String, CaseIterable, Codable, Identifiable {
         case .portrait: return CGSize(width: 820, height: 1060)
         case .landscape: return CGSize(width: 1060, height: 820)
         case .square: return CGSize(width: 960, height: 960)
+        }
+    }
+}
+
+// MARK: - Stylus Compatibility Modes (Works with ALL Generic Pencils!)
+
+enum StylusInputMode: String, CaseIterable, Codable, Identifiable {
+    case allStyluses      // Accepts Apple Pencil + ALL generic active/passive styluses + finger
+    case genericPalmGuard // Generic stylus mode with smart palm-size rejection & velocity taper
+    case applePencilOnly  // Strict Apple Pencil only (finger scrolls/pans)
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .allStyluses: return "All Pencils & Finger"
+        case .genericPalmGuard: return "Generic Stylus (Palm Guard)"
+        case .applePencilOnly: return "Apple Pencil Only"
+        }
+    }
+
+    var subtitle: String {
+        switch self {
+        case .allStyluses: return "Works with every stylus and finger touch"
+        case .genericPalmGuard: return "For Baseus, Goojodoq, ESR & passive pens — blocks resting palm automatically"
+        case .applePencilOnly: return "1-finger pans & scrolls while Apple Pencil writes"
         }
     }
 }
@@ -314,7 +359,7 @@ enum BrushType: String, CaseIterable, Codable, Identifiable {
         case .fountain: return "pencil.tip"
         case .ballpoint: return "pencil"
         case .fineliner: return "scribble"
-        case .gel: return "highlighter"
+        case .gel: return "drop.fill"
         case .pencil: return "pencil.and.outline"
         case .brush: return "paintbrush.pointed.fill"
         case .calligraphy: return "signature"
@@ -326,11 +371,11 @@ enum BrushType: String, CaseIterable, Codable, Identifiable {
 
     var defaultWidth: CGFloat {
         switch self {
-        case .fountain: return 3.2
+        case .fountain: return 3.0
         case .ballpoint: return 2.2
-        case .fineliner: return 1.6
-        case .gel: return 2.8
-        case .pencil: return 3.5
+        case .fineliner: return 1.5
+        case .gel: return 2.6
+        case .pencil: return 3.2
         case .brush: return 6.0
         case .calligraphy: return 5.5
         case .highlighter: return 20.0
@@ -348,9 +393,7 @@ enum BrushType: String, CaseIterable, Codable, Identifiable {
         }
     }
 
-    var isHighlighter: Bool {
-        self == .highlighter
-    }
+    var isHighlighter: Bool { self == .highlighter }
 }
 
 enum EditorTool: String, CaseIterable, Codable, Identifiable {
@@ -395,7 +438,7 @@ enum EditorTool: String, CaseIterable, Codable, Identifiable {
         case .sticker: return "star.square.on.square"
         case .shape: return "square.on.circle"
         case .laser: return "dot.radiowaves.left.and.right"
-        case .pan: return "hand.draw"
+        case .pan: return "hand.raised.fill"
         case .audioSync: return "waveform.badge.magnifyingglass"
         }
     }
@@ -410,9 +453,9 @@ enum EraserMode: String, CaseIterable, Codable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .stroke: return "Whole Stroke"
-        case .partial: return "Precision Partial"
-        case .highlighterOnly: return "Highlighter Only"
+        case .stroke: return "Stroke"
+        case .partial: return "Partial"
+        case .highlighterOnly: return "Highlighter"
         }
     }
 }
@@ -437,6 +480,7 @@ struct StrokePoint: Codable, Hashable {
     var azimuth: CGFloat
     var roll: CGFloat
     var timestamp: TimeInterval
+    var isSimulatedForce: Bool = false
 
     init(
         x: CGFloat,
@@ -445,7 +489,8 @@ struct StrokePoint: Codable, Hashable {
         altitude: CGFloat = .pi / 3,
         azimuth: CGFloat = 0,
         roll: CGFloat = 0,
-        timestamp: TimeInterval = 0
+        timestamp: TimeInterval = 0,
+        isSimulatedForce: Bool = false
     ) {
         self.x = x
         self.y = y
@@ -454,11 +499,22 @@ struct StrokePoint: Codable, Hashable {
         self.azimuth = azimuth
         self.roll = roll
         self.timestamp = timestamp
+        self.isSimulatedForce = isSimulatedForce
     }
 
-    var cgPoint: CGPoint {
-        CGPoint(x: x, y: y)
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        x = try c.decode(CGFloat.self, forKey: .x)
+        y = try c.decode(CGFloat.self, forKey: .y)
+        force = try c.decodeIfPresent(CGFloat.self, forKey: .force) ?? 0.5
+        altitude = try c.decodeIfPresent(CGFloat.self, forKey: .altitude) ?? (.pi / 3)
+        azimuth = try c.decodeIfPresent(CGFloat.self, forKey: .azimuth) ?? 0
+        roll = try c.decodeIfPresent(CGFloat.self, forKey: .roll) ?? 0
+        timestamp = try c.decodeIfPresent(TimeInterval.self, forKey: .timestamp) ?? 0
+        isSimulatedForce = try c.decodeIfPresent(Bool.self, forKey: .isSimulatedForce) ?? false
     }
+
+    var cgPoint: CGPoint { CGPoint(x: x, y: y) }
 }
 
 enum ShapeKind: String, CaseIterable, Codable, Identifiable {
@@ -512,12 +568,7 @@ struct RecognizedShape: Codable, Hashable {
     var filled: Bool = false
 
     var rect: CGRect {
-        CGRect(
-            x: min(startX, endX),
-            y: min(startY, endY),
-            width: abs(endX - startX),
-            height: abs(endY - startY)
-        )
+        CGRect(x: min(startX, endX), y: min(startY, endY), width: abs(endX - startX), height: abs(endY - startY))
     }
 
     var startPoint: CGPoint { CGPoint(x: startX, y: startY) }
@@ -539,13 +590,10 @@ struct InkStroke: Identifiable, Codable, Hashable {
 
     var boundingBox: CGRect {
         if let shape {
-            return shape.rect.insetBy(dx: -width - 4, dy: -width - 4)
+            return shape.rect.insetBy(dx: -width - 6, dy: -width - 6)
         }
         guard let first = points.first else { return .zero }
-        var minX = first.x
-        var maxX = first.x
-        var minY = first.y
-        var maxY = first.y
+        var minX = first.x, maxX = first.x, minY = first.y, maxY = first.y
         for p in points {
             if p.x < minX { minX = p.x }
             if p.x > maxX { maxX = p.x }
@@ -559,16 +607,10 @@ struct InkStroke: Identifiable, Codable, Hashable {
     func translated(dx: CGFloat, dy: CGFloat) -> InkStroke {
         var copy = self
         copy.points = points.map { p in
-            var np = p
-            np.x += dx
-            np.y += dy
-            return np
+            var np = p; np.x += dx; np.y += dy; return np
         }
         if var s = copy.shape {
-            s.startX += dx
-            s.startY += dy
-            s.endX += dx
-            s.endY += dy
+            s.startX += dx; s.startY += dy; s.endX += dx; s.endY += dy
             copy.shape = s
         }
         return copy
@@ -605,6 +647,27 @@ struct InkLayer: Identifiable, Codable, Hashable {
 
 // MARK: - Rich Page Overlays
 
+enum TextFontFamily: String, CaseIterable, Codable, Identifiable {
+    case sans
+    case serif
+    case mono
+    case rounded
+
+    var id: String { rawValue }
+    var displayName: String {
+        switch self {
+        case .sans: return "Sans"
+        case .serif: return "Serif"
+        case .mono: return "Mono"
+        case .rounded: return "Soft"
+        }
+    }
+}
+
+enum TextBoxAlignment: String, CaseIterable, Codable {
+    case leading, center, trailing
+}
+
 struct TextBoxItem: Identifiable, Codable, Hashable {
     var id: UUID = UUID()
     var text: String
@@ -612,18 +675,21 @@ struct TextBoxItem: Identifiable, Codable, Hashable {
     var y: CGFloat
     var width: CGFloat
     var fontSize: CGFloat = 17
-    var colorHex: String = "#1A1A1F"
+    var colorHex: String = "#18181D"
     var backgroundHex: String? = nil
     var isBold: Bool = false
     var isItalic: Bool = false
+    var isUnderline: Bool = false
     var useSerif: Bool = false
+    var fontFamily: TextFontFamily? = nil
+    var alignment: TextBoxAlignment? = nil
 }
 
 struct StickerItem: Identifiable, Codable, Hashable {
     var id: UUID = UUID()
-    var content: String        // Emoji or short stamp text
+    var content: String
     var isStamp: Bool = false
-    var colorHex: String = "#2B50EC"
+    var colorHex: String = "#2648E5"
     var x: CGFloat
     var y: CGFloat
     var scale: CGFloat = 1.0
@@ -636,13 +702,11 @@ struct TapeItem: Identifiable, Codable, Hashable {
     var y: CGFloat
     var width: CGFloat
     var height: CGFloat
-    var colorHex: String = "#C88A2E"
+    var colorHex: String = "#B87B22"
     var isRevealed: Bool = false
     var label: String? = nil
 
-    var rect: CGRect {
-        CGRect(x: x, y: y, width: width, height: height)
-    }
+    var rect: CGRect { CGRect(x: x, y: y, width: width, height: height) }
 }
 
 struct PageLinkItem: Identifiable, Codable, Hashable {
@@ -683,6 +747,12 @@ struct TranscriptSegment: Identifiable, Codable, Hashable {
     var duration: TimeInterval
 }
 
+struct AudioBookmark: Identifiable, Codable, Hashable {
+    var id: UUID = UUID()
+    var label: String
+    var timestamp: TimeInterval
+}
+
 struct AudioRecording: Identifiable, Codable, Hashable {
     var id: UUID = UUID()
     var title: String
@@ -691,6 +761,7 @@ struct AudioRecording: Identifiable, Codable, Hashable {
     var createdAt: Date = Date()
     var transcript: [TranscriptSegment] = []
     var waveformSamples: [Float] = []
+    var bookmarks: [AudioBookmark]? = nil
 }
 
 // MARK: - Pages & Notebooks
@@ -698,6 +769,7 @@ struct AudioRecording: Identifiable, Codable, Hashable {
 struct NotePage: Identifiable, Codable, Hashable {
     var id: UUID = UUID()
     var index: Int = 0
+    var revision: Int = 0
     var template: PaperTemplate = .cornell
     var paperTone: PaperTone = .warmAlabaster
     var isInfiniteCanvas: Bool = false
@@ -714,6 +786,56 @@ struct NotePage: Identifiable, Codable, Hashable {
     var ocrText: String = ""
     var isBookmarked: Bool = false
     var modifiedAt: Date = Date()
+
+    init(
+        id: UUID = UUID(),
+        index: Int = 0,
+        revision: Int = 0,
+        template: PaperTemplate = .cornell,
+        paperTone: PaperTone = .warmAlabaster,
+        isInfiniteCanvas: Bool = false,
+        layers: [InkLayer] = [InkLayer(name: "Layer 1", isVisible: true, isLocked: false, opacity: 1.0, order: 0)],
+        strokes: [InkStroke] = [],
+        textBoxes: [TextBoxItem] = [],
+        stickers: [StickerItem] = [],
+        tapes: [TapeItem] = [],
+        links: [PageLinkItem] = [],
+        comments: [CommentPin] = [],
+        images: [EmbeddedImageItem] = [],
+        pdfFilename: String? = nil,
+        pdfPageIndex: Int? = nil,
+        ocrText: String = "",
+        isBookmarked: Bool = false,
+        modifiedAt: Date = Date()
+    ) {
+        self.id = id; self.index = index; self.revision = revision; self.template = template; self.paperTone = paperTone
+        self.isInfiniteCanvas = isInfiniteCanvas; self.layers = layers; self.strokes = strokes; self.textBoxes = textBoxes
+        self.stickers = stickers; self.tapes = tapes; self.links = links; self.comments = comments; self.images = images
+        self.pdfFilename = pdfFilename; self.pdfPageIndex = pdfPageIndex; self.ocrText = ocrText; self.isBookmarked = isBookmarked; self.modifiedAt = modifiedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        index = try c.decodeIfPresent(Int.self, forKey: .index) ?? 0
+        revision = try c.decodeIfPresent(Int.self, forKey: .revision) ?? 0
+        template = try c.decodeIfPresent(PaperTemplate.self, forKey: .template) ?? .cornell
+        paperTone = try c.decodeIfPresent(PaperTone.self, forKey: .paperTone) ?? .warmAlabaster
+        isInfiniteCanvas = try c.decodeIfPresent(Bool.self, forKey: .isInfiniteCanvas) ?? false
+        layers = try c.decodeIfPresent([InkLayer].self, forKey: .layers) ?? [InkLayer(name: "Layer 1")]
+        strokes = try c.decodeIfPresent([InkStroke].self, forKey: .strokes) ?? []
+        textBoxes = try c.decodeIfPresent([TextBoxItem].self, forKey: .textBoxes) ?? []
+        stickers = try c.decodeIfPresent([StickerItem].self, forKey: .stickers) ?? []
+        tapes = try c.decodeIfPresent([TapeItem].self, forKey: .tapes) ?? []
+        links = try c.decodeIfPresent([PageLinkItem].self, forKey: .links) ?? []
+        comments = try c.decodeIfPresent([CommentPin].self, forKey: .comments) ?? []
+        images = try c.decodeIfPresent([EmbeddedImageItem].self, forKey: .images) ?? []
+        pdfFilename = try c.decodeIfPresent(String.self, forKey: .pdfFilename)
+        pdfPageIndex = try c.decodeIfPresent(Int.self, forKey: .pdfPageIndex)
+        ocrText = try c.decodeIfPresent(String.self, forKey: .ocrText) ?? ""
+        isBookmarked = try c.decodeIfPresent(Bool.self, forKey: .isBookmarked) ?? false
+        modifiedAt = try c.decodeIfPresent(Date.self, forKey: .modifiedAt) ?? Date()
+    }
 }
 
 struct Notebook: Identifiable, Codable, Hashable {
@@ -746,19 +868,20 @@ struct Notebook: Identifiable, Codable, Hashable {
         var parts: [String] = [title, subtitle]
         for page in pages {
             parts.append(page.ocrText)
-            parts.append(contentsOf: page.textBoxes.map { $0.text })
-            parts.append(contentsOf: page.comments.map { $0.text })
-            parts.append(contentsOf: page.links.map { $0.label })
+            parts.append(contentsOf: page.textBoxes.map(\.text))
+            parts.append(contentsOf: page.comments.map(\.text))
+            parts.append(contentsOf: page.links.map(\.label))
         }
         for rec in recordings {
             parts.append(rec.title)
-            parts.append(contentsOf: rec.transcript.map { $0.text })
+            parts.append(contentsOf: rec.transcript.map(\.text))
+            parts.append(contentsOf: (rec.bookmarks ?? []).map(\.label))
         }
         return parts.joined(separator: " ")
     }
 }
 
-// MARK: - Flashcards & Spaced Repetition (SM-2)
+// MARK: - Flashcards & SM-2
 
 struct Flashcard: Identifiable, Codable, Hashable {
     var id: UUID = UUID()
@@ -774,35 +897,21 @@ struct Flashcard: Identifiable, Codable, Hashable {
     var lastReviewedAt: Date? = nil
     var createdAt: Date = Date()
 
-    var isDue: Bool {
-        nextReviewAt <= Date()
-    }
+    var isDue: Bool { nextReviewAt <= Date() }
 
     mutating func applyReview(quality: Int) {
-        // Classic SM-2 spaced repetition algorithm (quality: 1 Again, 2 Hard, 3 Good, 4 Easy)
         let q = max(1, min(4, quality))
         if q == 1 {
-            repetitions = 0
-            intervalDays = 0.007 // ~10 minutes
+            repetitions = 0; intervalDays = 0.007
         } else if q == 2 {
             intervalDays = max(0.5, intervalDays == 0 ? 0.5 : intervalDays * 1.2)
             easeFactor = max(1.3, easeFactor - 0.15)
             repetitions += 1
         } else if q == 3 {
-            if repetitions == 0 {
-                intervalDays = 1
-            } else if repetitions == 1 {
-                intervalDays = 3
-            } else {
-                intervalDays = intervalDays * easeFactor
-            }
+            intervalDays = repetitions == 0 ? 1 : (repetitions == 1 ? 3 : intervalDays * easeFactor)
             repetitions += 1
         } else {
-            if repetitions == 0 {
-                intervalDays = 4
-            } else {
-                intervalDays = intervalDays * easeFactor * 1.3
-            }
+            intervalDays = repetitions == 0 ? 4 : intervalDays * easeFactor * 1.3
             easeFactor = min(3.2, easeFactor + 0.15)
             repetitions += 1
         }
@@ -815,13 +924,11 @@ struct FlashcardDeck: Identifiable, Codable, Hashable {
     var id: UUID = UUID()
     var title: String
     var description: String = ""
-    var colorHex: String = "#2B50EC"
+    var colorHex: String = "#2648E5"
     var iconName: String = "rectangle.stack.fill"
     var notebookID: UUID? = nil
     var createdAt: Date = Date()
 }
-
-// MARK: - Search Result
 
 struct SearchHit: Identifiable, Hashable {
     var id: UUID = UUID()
@@ -832,8 +939,6 @@ struct SearchHit: Identifiable, Hashable {
     var snippet: String
     var sourceLabel: String
 }
-
-// MARK: - Math Result
 
 struct MathEvaluation: Identifiable, Hashable {
     var id: UUID = UUID()

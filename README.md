@@ -1,9 +1,19 @@
 <div align="center">
   <img src="docs/icon-preview.png" width="128" height="128" alt="Vellum App Icon" />
-  <h1>Vellum</h1>
+  <h1>Vellum 2.0</h1>
   <p><strong>Archival Notes & Low-Latency Ink for iPad & iPhone</strong></p>
-  <p>100% Native Swift & SwiftUI · Zero Subscriptions · Local-First · Sideload-Ready (iOS 16+)</p>
+  <p>100% Native Swift & SwiftUI · Works with <strong>ALL Generic Pencils & Apple Pencil</strong> · Zero Subscriptions · Local-First · Sideload-Ready (iOS 16+)</p>
 </div>
+
+## What's New in Vellum 2.0 (Complete Rebuild)
+- **Universal Generic Stylus Engine:** Works seamlessly with **Baseus, Goojodoq, ESR, Adonit, Logitech Crayon, passive disc/rubber styluses, finger drawing, AND Apple Pencil**! Includes configurable **Palm Rejection Contact Radius (`10–36 pt`)** using `touch.majorRadius` AND **Velocity-Simulated Pressure** so even a \$15 generic stylus produces natural calligraphic strokes!
+- **Native `UIScrollView` Dual-Layer Ink Engine:** Replaces SwiftUI `ScrollView` to eliminate scroll-hijacking mid-stroke. Silky momentum pinch-to-zoom (`0.4×–5.0×`) + 2-finger pan + dedicated 120Hz live-stroke overlay.
+- **Two-Tier Studio Toolbar:** Primary dock (top or bottom!) + contextual quick ribbon with tactile nib-size dots, 6 quick color wells, Favorite Pen chips, and 1-tap Stylus Mode switcher (`All` / `Generic` / `Apple`).
+- **Working Magnified Zoom Window:** GoodNotes-style auto-advancing writing strip for neat micro-handwriting.
+- **Scribble-to-Erase Gesture:** Scratch back-and-forth over ink to erase instantly.
+- **Rich Interactive Overlays:** Draggable/resizable text boxes with font families (`Sans / Serif / Mono / Soft`), size, B/I/U, bullets, checklists; draggable/scalable/rotatable stickers, stamps, images, hyperlinks & comments.
+- **Collapsible Page Thumbnail Strip** + **Audio Live Mini-Player** + **Live Function Grapher** inside Math Studio + **Live Vector Template Previews** in New Notebook Studio.
+- **Fixed Deep-Linking & Navigation:** Working iPhone Study Hub routing, exact page jumping from Search & Hyperlinks, clickable Folders, 1-tap Quick Note, and Move-to-Folder context menu.
 
 ---
 

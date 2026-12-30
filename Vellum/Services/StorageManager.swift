@@ -414,7 +414,76 @@ final class StorageManager: ObservableObject {
             ocrText: "Welcome to Vellum Archival Notes Ink Cornell active recall spaced repetition OCR math solver audio sync PDF annotation",
             isBookmarked: true
         )
-        welcomePage1.strokes = []
+        welcomePage1.textBoxes[1].text = "Works with Apple Pencil AND ALL generic pencils (Baseus, Goojodoq, ESR, Adonit, passive & finger)."
+        welcomePage1.strokes = [
+            // Soft lemon highlight accent behind the title
+            InkStroke(
+                layerID: layer2.id,
+                brush: .highlighter,
+                colorHex: "#FDE047",
+                width: 28,
+                opacity: 0.36,
+                points: [
+                    StrokePoint(x: 185, y: 86, force: 0.7),
+                    StrokePoint(x: 475, y: 86, force: 0.7)
+                ]
+            ),
+            // Clean vector rounded diagram card + flow arrows demonstrating hold-to-snap shapes
+            InkStroke(
+                layerID: layer1.id,
+                brush: .fountain,
+                colorHex: "#2648E5",
+                width: 2.6,
+                opacity: 1.0,
+                points: [],
+                shape: RecognizedShape(kind: .roundedRectangle, startX: 190, startY: 500, endX: 350, endY: 580, filled: true)
+            ),
+            InkStroke(
+                layerID: layer1.id,
+                brush: .fountain,
+                colorHex: "#2648E5",
+                width: 2.6,
+                opacity: 1.0,
+                points: [],
+                shape: RecognizedShape(kind: .arrow, startX: 356, startY: 540, endX: 432, endY: 540)
+            ),
+            InkStroke(
+                layerID: layer1.id,
+                brush: .fountain,
+                colorHex: "#1F8A62",
+                width: 2.6,
+                opacity: 1.0,
+                points: [],
+                shape: RecognizedShape(kind: .ellipse, startX: 440, startY: 496, endX: 590, endY: 584, filled: true)
+            ),
+            InkStroke(
+                layerID: layer1.id,
+                brush: .fountain,
+                colorHex: "#B87B22",
+                width: 2.6,
+                opacity: 1.0,
+                points: [],
+                shape: RecognizedShape(kind: .arrow, startX: 596, startY: 540, endX: 660, endY: 540)
+            ),
+            InkStroke(
+                layerID: layer1.id,
+                brush: .fountain,
+                colorHex: "#B87B22",
+                width: 2.6,
+                opacity: 1.0,
+                points: [],
+                shape: RecognizedShape(kind: .diamond, startX: 666, startY: 492, endX: 760, endY: 588, filled: true)
+            )
+        ]
+        welcomePage1.textBoxes.append(
+            TextBoxItem(text: "Write / Sketch", x: 205, y: 525, width: 130, fontSize: 14, colorHex: "#2648E5", isBold: true, alignment: .center)
+        )
+        welcomePage1.textBoxes.append(
+            TextBoxItem(text: "OCR + Sync", x: 455, y: 525, width: 120, fontSize: 14, colorHex: "#1F8A62", isBold: true, alignment: .center)
+        )
+        welcomePage1.textBoxes.append(
+            TextBoxItem(text: "Recall", x: 678, y: 525, width: 70, fontSize: 13, colorHex: "#B87B22", isBold: true, alignment: .center)
+        )
 
         let welcomePage2 = NotePage(
             index: 1,

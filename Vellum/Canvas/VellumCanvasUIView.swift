@@ -2,33 +2,44 @@ import SwiftUI
 import UIKit
 import QuartzCore
 
-/// Active brush/tool configuration passed into the low-latency ink canvas.
+/// Active tool & stylus configuration passed into the dual-layer UIScrollView ink engine.
 struct CanvasToolState: Equatable {
     var tool: EditorTool = .pen
     var brush: BrushType = .fountain
-    var colorHex: String = "#2B50EC"
-    var width: CGFloat = 3.2
+    var colorHex: String = "#2648E5"
+    var width: CGFloat = 3.0
     var opacity: CGFloat = 1.0
-    var stabilization: Double = 0.35
+    var stabilization: Double = 0.30
     var eraserMode: EraserMode = .stroke
     var eraserWidth: CGFloat = 22
     var selectedShapeKind: ShapeKind = .rectangle
-    var tapeColorHex: String = "#C88A2E"
+    var shapeFilled: Bool = false
+    var tapeColorHex: String = "#B87B22"
     var activeLayerID: UUID? = nil
-    var pencilOnly: Bool = false
+    var stylusInputMode: StylusInputMode = .allStyluses
+    var simulateVelocityPressure: Bool = true
+    var palmMaxRadius: CGFloat = 22.0
     var autoShapeRecognition: Bool = true
     var shapeHoldDuration: Double = 0.42
+    var scribbleToErase: Bool = true
     var activeRecordingID: UUID? = nil
     var activeRecordingTime: TimeInterval = 0
     var highlightedAudioTime: TimeInterval? = nil
 }
 
-struct VellumCanvasView: UIViewRepresentable {
+/// High-performance native UIScrollView-backed canvas controller hosting:
+/// - Smooth momentum pinch-to-zoom (0.4x – 5.0x) and 2-finger pan (never steals generic stylus strokes!)
+/// - Dual-layer ink rendering (cached committed vector layer + 120Hz live stroke overlay)
+/// - Full support for Apple Pencil AND ALL generic active/passive styluses (with smart majorRadius palm guard & velocity pressure!)
+struct VellumCanvasScrollView<OverlayContent: View>: UIViewRepresentable {
     @Binding var page: NotePage
     var pageSize: CGSize
     var toolState: CanvasToolState
     var rulerState: RulerState
     var pdfBackgroundImage: UIImage?
+    @Binding var currentZoomScale: CGFloat
+    var requestedZoomScale: CGFloat?
+    var onZoomRequestHandled: () -> Void
     var onCommitChange: (NotePage, String) -> Void
     var onSeekAudio: (UUID, TimeInterval) -> Void
     var onLassoActionReady: ([InkStroke], CGRect) -> Void
@@ -36,31 +47,188 @@ struct VellumCanvasView: UIViewRepresentable {
     var onPencilSqueeze: () -> Void
     var onUndoGesture: () -> Void
     var onRedoGesture: () -> Void
+    var onCanvasTap: ((CGPoint) -> Void)?
+    @ViewBuilder var overlayContent: () -> OverlayContent
 
-    func makeUIView(context: Context) -> VellumInkUIView {
-        let view = VellumInkUIView()
-        view.backgroundColor = .clear
-        view.isMultipleTouchEnabled = true
-        view.isExclusiveTouch = false
-        view.configureInteractions()
-        return view
+    func makeCoordinator() -> Coordinator {
+        Coordinator(parent: self)
     }
 
-    func updateUIView(_ uiView: VellumInkUIView, context: Context) {
-        uiView.pageSize = pageSize
-        uiView.toolState = toolState
-        uiView.rulerState = rulerState
-        uiView.onCommitChange = onCommitChange
-        uiView.onSeekAudio = onSeekAudio
-        uiView.onLassoActionReady = onLassoActionReady
-        uiView.onPencilDoubleTap = onPencilDoubleTap
-        uiView.onPencilSqueeze = onPencilSqueeze
-        uiView.onUndoGesture = onUndoGesture
-        uiView.onRedoGesture = onRedoGesture
-        uiView.syncPage(page, pdfBackground: pdfBackgroundImage)
+    func makeUIView(context: Context) -> UIScrollView {
+        let scrollView = UIScrollView()
+        scrollView.delegate = context.coordinator
+        scrollView.backgroundColor = .clear
+        scrollView.minimumZoomScale = 0.4
+        scrollView.maximumZoomScale = 5.0
+        scrollView.bouncesZoom = true
+        scrollView.showsHorizontalScrollIndicator = false
+        scrollView.showsVerticalScrollIndicator = false
+        scrollView.delaysContentTouches = false
+        scrollView.canCancelContentTouches = false
+        scrollView.decelerationRate = .normal
+        scrollView.contentInsetAdjustmentBehavior = .never
+
+        // Host container sized to pageSize
+        let container = UIView(frame: CGRect(origin: .zero, size: pageSize))
+        container.backgroundColor = .clear
+        container.layer.cornerRadius = 6
+        container.layer.shadowColor = UIColor.black.cgColor
+        container.layer.shadowOpacity = 0.16
+        container.layer.shadowRadius = 22
+        container.layer.shadowOffset = CGSize(width: 0, height: 10)
+
+        let inkView = VellumInkUIView(frame: CGRect(origin: .zero, size: pageSize))
+        inkView.backgroundColor = .clear
+        inkView.isMultipleTouchEnabled = true
+        inkView.layer.cornerRadius = 6
+        inkView.layer.masksToBounds = true
+        inkView.configureInteractions()
+        container.addSubview(inkView)
+
+        let hosting = UIHostingController(rootView: overlayContent())
+        hosting.view.backgroundColor = .clear
+        hosting.view.frame = CGRect(origin: .zero, size: pageSize)
+        hosting.view.isUserInteractionEnabled = true
+        container.addSubview(hosting)
+
+        scrollView.addSubview(container)
+        scrollView.contentSize = pageSize
+
+        context.coordinator.scrollView = scrollView
+        context.coordinator.containerView = container
+        context.coordinator.inkView = inkView
+        context.coordinator.overlayHosting = hosting
+
+        return scrollView
+    }
+
+    func updateUIView(_ scrollView: UIScrollView, context: Context) {
+        context.coordinator.parent = self
+
+        guard let container = context.coordinator.containerView,
+              let inkView = context.coordinator.inkView,
+              let hosting = context.coordinator.overlayHosting else { return }
+
+        // Resize if orientation/canvas changed
+        if container.bounds.size != pageSize {
+            container.bounds = CGRect(origin: .zero, size: pageSize)
+            inkView.frame = CGRect(origin: .zero, size: pageSize)
+            hosting.view.frame = CGRect(origin: .zero, size: pageSize)
+            scrollView.contentSize = CGSize(width: pageSize.width * scrollView.zoomScale, height: pageSize.height * scrollView.zoomScale)
+        }
+
+        // Configure scroll pan gesture so single-stylus / finger drawing NEVER gets hijacked!
+        let requiresSingleFingerScroll = (toolState.tool == .pan || toolState.stylusInputMode == .applePencilOnly)
+        scrollView.panGestureRecognizer.minimumNumberOfTouches = requiresSingleFingerScroll ? 1 : 2
+        scrollView.panGestureRecognizer.allowedTouchTypes = toolState.stylusInputMode == .applePencilOnly
+            ? [NSNumber(value: UITouch.TouchType.direct.rawValue)]
+            : [NSNumber(value: UITouch.TouchType.direct.rawValue)]
+
+        // Disable overlay hit-testing when actively drawing/erasing/lassoing/taping so ink reaches canvas smoothly
+        let overlayInteractive = (toolState.tool == .pan || toolState.tool == .textBox || toolState.tool == .sticker)
+        hosting.view.isUserInteractionEnabled = overlayInteractive
+        hosting.rootView = overlayContent()
+
+        inkView.pageSize = pageSize
+        inkView.toolState = toolState
+        inkView.rulerState = rulerState
+        inkView.onCommitChange = onCommitChange
+        inkView.onSeekAudio = onSeekAudio
+        inkView.onLassoActionReady = onLassoActionReady
+        inkView.onPencilDoubleTap = onPencilDoubleTap
+        inkView.onPencilSqueeze = onPencilSqueeze
+        inkView.onUndoGesture = onUndoGesture
+        inkView.onRedoGesture = onRedoGesture
+        inkView.onCanvasTap = onCanvasTap
+        inkView.syncPage(page, pdfBackground: pdfBackgroundImage, zoomScale: scrollView.zoomScale)
+
+        // Initial fit-to-width centering once laid out
+        if !context.coordinator.didInitialFit && scrollView.bounds.width > 50 {
+            context.coordinator.didInitialFit = true
+            let fit = min((scrollView.bounds.width - 32) / max(1, pageSize.width), 1.15)
+            let clamped = max(scrollView.minimumZoomScale, min(scrollView.maximumZoomScale, fit))
+            scrollView.setZoomScale(clamped, animated: false)
+            context.coordinator.centerContent(in: scrollView)
+            DispatchQueue.main.async {
+                self.currentZoomScale = clamped
+            }
+        }
+
+        // External zoom reset / button request
+        if let req = requestedZoomScale {
+            let clamped = max(scrollView.minimumZoomScale, min(scrollView.maximumZoomScale, req))
+            scrollView.setZoomScale(clamped, animated: true)
+            DispatchQueue.main.async {
+                self.currentZoomScale = clamped
+                self.onZoomRequestHandled()
+            }
+        }
+    }
+
+    final class Coordinator: NSObject, UIScrollViewDelegate {
+        var parent: VellumCanvasScrollView
+        weak var scrollView: UIScrollView?
+        weak var containerView: UIView?
+        weak var inkView: VellumInkUIView?
+        var overlayHosting: UIHostingController<OverlayContent>?
+        var didInitialFit = false
+
+        init(parent: VellumCanvasScrollView) {
+            self.parent = parent
+        }
+
+        func viewForZooming(in scrollView: UIScrollView) -> UIView? {
+            containerView
+        }
+
+        func scrollViewDidZoom(_ scrollView: UIScrollView) {
+            centerContent(in: scrollView)
+            let z = scrollView.zoomScale
+            DispatchQueue.main.async {
+                if abs(self.parent.currentZoomScale - z) > 0.01 {
+                    self.parent.currentZoomScale = z
+                }
+            }
+        }
+
+        func scrollViewDidEndZooming(_ scrollView: UIScrollView, with view: UIView?, atScale scale: CGFloat) {
+            // Re-render crisp high-DPI cache at settled zoom level
+            inkView?.refreshForZoom(scale)
+        }
+
+        func centerContent(in scrollView: UIScrollView) {
+            guard let container = containerView else { return }
+            let offsetX = max((scrollView.bounds.width - scrollView.contentSize.width) * 0.5, 16)
+            let offsetY = max((scrollView.bounds.height - scrollView.contentSize.height) * 0.5, 16)
+            container.center = CGPoint(
+                x: scrollView.contentSize.width * 0.5 + offsetX,
+                y: scrollView.contentSize.height * 0.5 + offsetY
+            )
+            scrollView.contentInset = UIEdgeInsets(top: 16, left: 16, bottom: 96, right: 16)
+        }
     }
 }
 
+/// Transparent 120Hz live-stroke overlay so writing never redraws committed strokes.
+private final class VellumLiveOverlayView: UIView {
+    weak var owner: VellumInkUIView?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .clear
+        isOpaque = false
+        isUserInteractionEnabled = false
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) not implemented") }
+
+    override func draw(_ rect: CGRect) {
+        guard let owner, let cg = UIGraphicsGetCurrentContext() else { return }
+        owner.drawLiveOverlay(in: cg)
+    }
+}
+
+/// Dual-layer UIKit Ink Engine supporting Apple Pencil AND ALL generic styluses.
 final class VellumInkUIView: UIView {
     var page: NotePage = NotePage()
     var pageSize: CGSize = PageOrientation.portrait.logicalSize
@@ -75,21 +243,27 @@ final class VellumInkUIView: UIView {
     var onPencilSqueeze: (() -> Void)?
     var onUndoGesture: (() -> Void)?
     var onRedoGesture: (() -> Void)?
+    var onCanvasTap: ((CGPoint) -> Void)?
 
-    // Cached offscreen layer for cool 120Hz ProMotion performance
+    private let liveOverlay = VellumLiveOverlayView(frame: .zero)
+
+    // Committed vector cache
     private var cachedBitmap: UIImage?
-    private var lastCacheHash: Int = 0
+    private var lastCacheKey: String = ""
+    private var renderedZoomScale: CGFloat = 1.0
 
-    // Live stroke state
+    // Active touch tracking (prevents palm hijacking generic stylus!)
+    private weak var activeTouch: UITouch?
     private var activePoints: [StrokePoint] = []
     private var predictedPoints: [StrokePoint] = []
     private var activeShape: RecognizedShape?
     private var activeStartPoint: CGPoint?
     private var strokeStartTime: TimeInterval = 0
     private var smoothedPoint: CGPoint?
+    private var prevRawPoint: CGPoint?
+    private var prevTimestamp: TimeInterval = 0
     private var shapeHoldTimer: Timer?
-    private var lastTouchLocation: CGPoint = .zero
-    private var isActiveDrawingTouch = false
+    private var lastMoveForHold: CGPoint = .zero
 
     // Lasso state
     private var lassoPath: [CGPoint] = []
@@ -98,17 +272,28 @@ final class VellumInkUIView: UIView {
     private var selectionDragStart: CGPoint = .zero
     private var selectionOriginalStrokes: [InkStroke] = []
 
-    // Tape drag state
+    // Tape placement preview
     private var activeTapeRect: CGRect?
 
-    // Laser pointer ephemeral trail
+    // Laser trail
     private var laserPoints: [(CGPoint, TimeInterval)] = []
     private var laserTimer: Timer?
 
-    // Apple Pencil hover reticle
+    // Hover reticle
     private var hoverLocation: CGPoint?
 
-    // MARK: - Setup
+    // Eraser dirty commit flag
+    private var eraserModified = false
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        liveOverlay.frame = bounds
+        liveOverlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        liveOverlay.owner = self
+        addSubview(liveOverlay)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) not implemented") }
 
     func configureInteractions() {
         let pencilInteraction = UIPencilInteraction()
@@ -131,54 +316,50 @@ final class VellumInkUIView: UIView {
 
     @objc private func handleHover(_ gesture: UIHoverGestureRecognizer) {
         switch gesture.state {
-        case .began, .changed:
-            hoverLocation = gesture.location(in: self)
-        default:
-            hoverLocation = nil
+        case .began, .changed: hoverLocation = gesture.location(in: self)
+        default: hoverLocation = nil
         }
-        setNeedsDisplay()
+        liveOverlay.setNeedsDisplay()
     }
 
-    @objc private func handleTwoFingerTap() {
-        onUndoGesture?()
-    }
+    @objc private func handleTwoFingerTap() { onUndoGesture?() }
+    @objc private func handleThreeFingerTap() { onRedoGesture?() }
 
-    @objc private func handleThreeFingerTap() {
-        onRedoGesture?()
-    }
-
-    func syncPage(_ newPage: NotePage, pdfBackground: UIImage?) {
-        let changedPDF = (pdfBackground !== self.pdfBackgroundImage)
-        self.pdfBackgroundImage = pdfBackground
-
-        var hasher = Hasher()
-        hasher.combine(newPage.id)
-        hasher.combine(newPage.template)
-        hasher.combine(newPage.paperTone)
-        hasher.combine(newPage.strokes.count)
-        hasher.combine(newPage.strokes.last?.id)
-        hasher.combine(newPage.strokes.last?.points.count)
-        hasher.combine(newPage.layers)
-        hasher.combine(newPage.tapes)
-        hasher.combine(changedPDF)
-        hasher.combine(Int(bounds.width))
-        hasher.combine(Int(bounds.height))
-        hasher.combine(toolState.highlightedAudioTime.map { Int($0 * 2) })
-        let newHash = hasher.finalize()
-
-        self.page = newPage
-        if newHash != lastCacheHash {
-            lastCacheHash = newHash
+    func refreshForZoom(_ scale: CGFloat) {
+        let bucket = min(3.0, max(1.0, (scale * 2.0).rounded() / 2.0))
+        if abs(bucket - renderedZoomScale) >= 0.5 {
+            renderedZoomScale = bucket
             rebuildCache()
             setNeedsDisplay()
         }
     }
 
+    func syncPage(_ newPage: NotePage, pdfBackground: UIImage?, zoomScale: CGFloat) {
+        // Don't clobber active stroke / lasso drag mid-touch!
+        if activeTouch != nil { return }
+
+        let pdfChanged = (pdfBackground !== self.pdfBackgroundImage)
+        self.pdfBackgroundImage = pdfBackground
+        let audioBucket = toolState.highlightedAudioTime.map { Int($0 * 2) } ?? -1
+        let layerKey = newPage.layers.map { "\($0.id.uuidString):\($0.isVisible):\($0.opacity):\($0.order)" }.joined(separator: "|")
+        let key = "\(newPage.id.uuidString)-\(newPage.revision)-\(newPage.strokes.count)-\(newPage.template.rawValue)-\(newPage.paperTone.rawValue)-\(newPage.tapes.count)-\(newPage.tapes.map(\.isRevealed))-\(layerKey)-\(audioBucket)-\(Int(bounds.width))x\(Int(bounds.height))-\(pdfChanged)"
+
+        self.page = newPage
+        if key != lastCacheKey {
+            lastCacheKey = key
+            rebuildCache()
+            setNeedsDisplay()
+            liveOverlay.setNeedsDisplay()
+        }
+    }
+
     private func rebuildCache() {
         guard bounds.width > 10, bounds.height > 10 else { return }
+        let baseScale = window?.screen.scale ?? 2.0
+        let renderScale = min(3.5, max(baseScale, baseScale * min(1.5, renderedZoomScale)))
         let format = UIGraphicsImageRendererFormat()
-        format.scale = window?.screen.scale ?? 2.0
-        format.opaque = !page.isInfiniteCanvas
+        format.scale = renderScale
+        format.opaque = true
         let renderer = UIGraphicsImageRenderer(size: bounds.size, format: format)
 
         cachedBitmap = renderer.image { ctx in
@@ -186,7 +367,7 @@ final class VellumInkUIView: UIView {
             PaperTemplateRenderer.draw(template: page.template, tone: page.paperTone, in: cg, rect: bounds)
 
             if let pdf = pdfBackgroundImage {
-                let aspect = min(bounds.width / pdf.size.width, bounds.height / pdf.size.height)
+                let aspect = min(bounds.width / max(1, pdf.size.width), bounds.height / max(1, pdf.size.height))
                 let drawW = pdf.size.width * aspect
                 let drawH = pdf.size.height * aspect
                 let drawRect = CGRect(x: (bounds.width - drawW) / 2, y: (bounds.height - drawH) / 2, width: drawW, height: drawH)
@@ -200,17 +381,14 @@ final class VellumInkUIView: UIView {
                 cg.saveGState()
                 cg.setAlpha(CGFloat(layer.opacity))
                 for stroke in layerStrokes where stroke.brush.isHighlighter {
-                    let isSynced = isStrokeNearAudioTime(stroke, audioTime: highlightTime)
-                    InkRenderer.draw(stroke: stroke, in: cg, highlighted: isSynced)
+                    InkRenderer.draw(stroke: stroke, in: cg, highlighted: isStrokeNearAudioTime(stroke, audioTime: highlightTime))
                 }
                 for stroke in layerStrokes where !stroke.brush.isHighlighter {
-                    let isSynced = isStrokeNearAudioTime(stroke, audioTime: highlightTime)
-                    InkRenderer.draw(stroke: stroke, in: cg, highlighted: isSynced)
+                    InkRenderer.draw(stroke: stroke, in: cg, highlighted: isStrokeNearAudioTime(stroke, audioTime: highlightTime))
                 }
                 cg.restoreGState()
             }
 
-            // Active Recall Study Tapes
             for tape in page.tapes {
                 InkRenderer.drawTape(tape, in: cg)
             }
@@ -222,21 +400,19 @@ final class VellumInkUIView: UIView {
         return abs(t - audioTime) <= 1.2
     }
 
-    // MARK: - Rendering
-
     override func draw(_ rect: CGRect) {
         guard let cg = UIGraphicsGetCurrentContext() else { return }
-
-        // 1. Blit cached background & committed strokes
         if let bitmap = cachedBitmap {
             bitmap.draw(in: bounds)
         } else {
             PaperTemplateRenderer.draw(template: page.template, tone: page.paperTone, in: cg, rect: bounds)
         }
+    }
 
-        // 2. Active stroke + predicted low-latency tail
+    fileprivate func drawLiveOverlay(in cg: CGContext) {
+        // Active stroke + low-latency predicted tail
         if !activePoints.isEmpty {
-            let previewPoints = activePoints + predictedPoints
+            let previewPoints = activeShape == nil ? (activePoints + predictedPoints) : []
             let previewStroke = InkStroke(
                 layerID: currentTargetLayerID(),
                 brush: effectiveBrush(),
@@ -260,17 +436,17 @@ final class VellumInkUIView: UIView {
             InkRenderer.draw(stroke: preview, in: cg)
         }
 
-        // 3. Active Recall Tape placement preview
+        // Recall Tape preview
         if let tapeRect = activeTapeRect {
-            let preview = TapeItem(x: tapeRect.minX, y: tapeRect.minY, width: tapeRect.width, height: tapeRect.height, colorHex: toolState.tapeColorHex, isRevealed: false, label: "Recall Tape")
+            let preview = TapeItem(x: tapeRect.minX, y: tapeRect.minY, width: tapeRect.width, height: tapeRect.height, colorHex: toolState.tapeColorHex, isRevealed: false, label: "Tap to reveal")
             InkRenderer.drawTape(preview, in: cg)
         }
 
-        // 4. Lasso selection polygon
+        // Lasso polygon
         if lassoPath.count > 1 {
             cg.saveGState()
-            cg.setStrokeColor(UIColor(hex: 0x2B50EC).cgColor)
-            cg.setLineWidth(1.8)
+            cg.setStrokeColor(UIColor(hex: 0x2648E5).cgColor)
+            cg.setLineWidth(2.0)
             cg.setLineDash(phase: 0, lengths: [6, 4])
             cg.beginPath()
             cg.move(to: lassoPath[0])
@@ -279,21 +455,21 @@ final class VellumInkUIView: UIView {
             cg.restoreGState()
         }
 
-        // 5. Selected stroke bounding highlight
+        // Selected strokes outline
         if !selectedStrokeIDs.isEmpty, let selBox = selectionBoundingBox() {
             cg.saveGState()
-            let box = selBox.insetBy(dx: -8, dy: -8)
-            UIColor(hex: 0x2B50EC, alpha: 0.06).setFill()
-            UIBezierPath(roundedRect: box, cornerRadius: 8).fill()
-            UIColor(hex: 0x2B50EC, alpha: 0.85).setStroke()
-            let border = UIBezierPath(roundedRect: box, cornerRadius: 8)
+            let box = selBox.insetBy(dx: -10, dy: -10)
+            UIColor(hex: 0x2648E5, alpha: 0.06).setFill()
+            UIBezierPath(roundedRect: box, cornerRadius: 10).fill()
+            UIColor(hex: 0x2648E5, alpha: 0.85).setStroke()
+            let border = UIBezierPath(roundedRect: box, cornerRadius: 10)
             border.lineWidth = 1.6
             border.setLineDash([6, 4], count: 2, phase: 0)
             border.stroke()
             cg.restoreGState()
         }
 
-        // 6. Ephemeral Laser Pointer trail
+        // Ephemeral laser pointer trail
         if laserPoints.count > 1 {
             let now = CACurrentMediaTime()
             cg.saveGState()
@@ -305,82 +481,111 @@ final class VellumInkUIView: UIView {
                 let alpha = max(0, 1.0 - age / 1.1)
                 guard alpha > 0.02 else { continue }
                 cg.setStrokeColor(UIColor(hex: 0xEF4444, alpha: alpha * 0.45).cgColor)
-                cg.setLineWidth(12 * CGFloat(alpha))
-                cg.move(to: p0)
-                cg.addLine(to: p1)
-                cg.strokePath()
+                cg.setLineWidth(14 * CGFloat(alpha))
+                cg.move(to: p0); cg.addLine(to: p1); cg.strokePath()
                 cg.setStrokeColor(UIColor.white.withAlphaComponent(alpha).cgColor)
-                cg.setLineWidth(3.5 * CGFloat(alpha))
-                cg.move(to: p0)
-                cg.addLine(to: p1)
-                cg.strokePath()
+                cg.setLineWidth(4.0 * CGFloat(alpha))
+                cg.move(to: p0); cg.addLine(to: p1); cg.strokePath()
             }
             cg.restoreGState()
         }
 
-        // 7. Apple Pencil hover reticle
+        // Hover / cursor preview
         if let loc = hoverLocation {
             cg.saveGState()
             let r = max(3, (toolState.tool == .eraser ? toolState.eraserWidth : effectiveWidth()) * 0.5)
-            cg.setStrokeColor(UIColor(hexString: toolState.colorHex, alpha: 0.55).cgColor)
-            cg.setLineWidth(1.2)
+            cg.setStrokeColor(UIColor(hexString: toolState.colorHex, alpha: 0.6).cgColor)
+            cg.setLineWidth(1.4)
             cg.strokeEllipse(in: CGRect(x: loc.x - r, y: loc.y - r, width: r * 2, height: r * 2))
             cg.restoreGState()
         }
     }
 
-    // MARK: - Touch Handling (Low Latency + Palm Rejection)
+    // MARK: - Universal Stylus + Smart Palm Rejection Filter
+
+    private func isAcceptedDrawingTouch(_ touch: UITouch) -> Bool {
+        // Always accept genuine Apple Pencil
+        if touch.type == .pencil { return true }
+
+        switch toolState.stylusInputMode {
+        case .applePencilOnly:
+            return false
+        case .genericPalmGuard:
+            // Generic active/passive styluses report `.direct` with a small nib majorRadius (~3–14pt),
+            // whereas a resting palm reports a wide contact blob (typically 20–60+ pt).
+            if touch.majorRadius > toolState.palmMaxRadius {
+                return false
+            }
+            return true
+        case .allStyluses:
+            return true
+        }
+    }
+
+    private func pickBestTouch(from touches: Set<UITouch>) -> UITouch? {
+        // Prefer Apple Pencil over everything else, then narrowest radius (stylus tip over palm!)
+        if let pencil = touches.first(where: { $0.type == .pencil }) { return pencil }
+        let accepted = touches.filter { isAcceptedDrawingTouch($0) }
+        return accepted.min(by: { $0.majorRadius < $1.majorRadius })
+    }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let touch = touches.first else { return }
-
-        // Smart Palm Rejection: ignore finger touches when Apple Pencil-Only is enabled
-        if toolState.pencilOnly && touch.type != .pencil && toolState.tool != .pan && toolState.tool != .tape {
-            return
+        // Allow multiple touches to cancel drawing ONLY if two wide direct touches land for pinch-zoom
+        if activeTouch != nil, let incoming = touches.first, incoming.type == .pencil, activeTouch?.type != .pencil {
+            // Stylus tip overrides resting palm immediately!
+            activeTouch = nil
+            activePoints = []
+            predictedPoints = []
         }
-        // Pass through in pan/text/sticker modes so SwiftUI ScrollView / overlays handle cleanly
+
+        guard activeTouch == nil, let touch = pickBestTouch(from: touches) else { return }
+
         if toolState.tool == .pan || toolState.tool == .textBox || toolState.tool == .sticker {
+            onCanvasTap?(touch.location(in: self))
             return
         }
 
         let loc = touch.location(in: self)
-        isActiveDrawingTouch = true
-        lastTouchLocation = loc
+        activeTouch = touch
+        lastMoveForHold = loc
+        prevRawPoint = loc
+        prevTimestamp = touch.timestamp
         strokeStartTime = touch.timestamp
+        eraserModified = false
 
-        // Tap-to-peek active recall tape regardless of tool if user taps directly on a tape strip
+        // Tap-to-peek active recall tape regardless of tool (except eraser/tape creation)
         if toolState.tool != .eraser && toolState.tool != .tape {
             if let tapeIdx = page.tapes.firstIndex(where: { $0.rect.contains(loc) }) {
                 page.tapes[tapeIdx].isRevealed.toggle()
                 VellumTheme.selectionHaptic()
                 commitChange("Toggle Recall Tape")
-                isActiveDrawingTouch = false
+                activeTouch = nil
                 return
             }
         }
 
-        // Check if active layer is locked for ink edits
-        if isCurrentLayerLocked() && (toolState.tool == .pen || toolState.tool == .highlighter || toolState.tool == .eraser || toolState.tool == .shape) {
-            isActiveDrawingTouch = false
+        if isCurrentLayerLocked() && [.pen, .highlighter, .eraser, .shape].contains(toolState.tool) {
+            activeTouch = nil
             return
         }
 
         switch toolState.tool {
         case .audioSync:
             handleAudioSeekTap(at: loc)
-            isActiveDrawingTouch = false
+            activeTouch = nil
 
         case .laser:
             laserPoints.append((loc, CACurrentMediaTime()))
             startLaserTimer()
-            setNeedsDisplay()
+            liveOverlay.setNeedsDisplay()
 
         case .tape:
             activeStartPoint = loc
             activeTapeRect = CGRect(origin: loc, size: .zero)
+            liveOverlay.setNeedsDisplay()
 
         case .lasso:
-            if let selBox = selectionBoundingBox(), selBox.insetBy(dx: -12, dy: -12).contains(loc) {
+            if let selBox = selectionBoundingBox(), selBox.insetBy(dx: -14, dy: -14).contains(loc) {
                 isDraggingSelection = true
                 selectionDragStart = loc
                 selectionOriginalStrokes = page.strokes.filter { selectedStrokeIDs.contains($0.id) }
@@ -389,7 +594,7 @@ final class VellumInkUIView: UIView {
                 isDraggingSelection = false
                 lassoPath = [loc]
             }
-            setNeedsDisplay()
+            liveOverlay.setNeedsDisplay()
 
         case .eraser:
             erase(at: loc)
@@ -397,18 +602,18 @@ final class VellumInkUIView: UIView {
         case .shape:
             let snapped = rulerState.snapPointIfClose(loc)
             activeStartPoint = snapped
-            activeShape = RecognizedShape(kind: toolState.selectedShapeKind, startX: snapped.x, startY: snapped.y, endX: snapped.x, endY: snapped.y)
-            setNeedsDisplay()
+            activeShape = RecognizedShape(kind: toolState.selectedShapeKind, startX: snapped.x, startY: snapped.y, endX: snapped.x, endY: snapped.y, filled: toolState.shapeFilled)
+            liveOverlay.setNeedsDisplay()
 
         case .pen, .highlighter:
             selectedStrokeIDs.removeAll()
             let snapped = rulerState.snapPointIfClose(loc)
             smoothedPoint = snapped
             activeShape = nil
-            activePoints = [makePoint(from: touch, overriddenLocation: snapped)]
+            activePoints = [makePoint(from: touch, overriddenLocation: snapped, prevPoint: nil, prevTime: touch.timestamp)]
             predictedPoints = []
             scheduleShapeHoldCheck()
-            setNeedsDisplay()
+            liveOverlay.setNeedsDisplay()
 
         default:
             break
@@ -416,27 +621,18 @@ final class VellumInkUIView: UIView {
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard isActiveDrawingTouch, let touch = touches.first else { return }
-        if toolState.pencilOnly && touch.type != .pencil && toolState.tool != .pan && toolState.tool != .tape {
-            return
-        }
-
-        let loc = touch.location(in: self)
+        guard let current = activeTouch, touches.contains(current) else { return }
+        let loc = current.location(in: self)
 
         switch toolState.tool {
         case .laser:
             laserPoints.append((loc, CACurrentMediaTime()))
-            setNeedsDisplay()
+            liveOverlay.setNeedsDisplay()
 
         case .tape:
             if let start = activeStartPoint {
-                activeTapeRect = CGRect(
-                    x: min(start.x, loc.x),
-                    y: min(start.y, loc.y),
-                    width: abs(loc.x - start.x),
-                    height: abs(loc.y - start.y)
-                )
-                setNeedsDisplay()
+                activeTapeRect = CGRect(x: min(start.x, loc.x), y: min(start.y, loc.y), width: abs(loc.x - start.x), height: abs(loc.y - start.y))
+                liveOverlay.setNeedsDisplay()
             }
 
         case .lasso:
@@ -449,26 +645,25 @@ final class VellumInkUIView: UIView {
                     }
                 }
                 rebuildCache()
+                setNeedsDisplay()
             } else {
                 lassoPath.append(loc)
             }
-            setNeedsDisplay()
+            liveOverlay.setNeedsDisplay()
 
         case .eraser:
-            let coalesced = event?.coalescedTouches(for: touch) ?? [touch]
-            for ct in coalesced {
-                erase(at: ct.location(in: self))
-            }
+            let coalesced = event?.coalescedTouches(for: current) ?? [current]
+            for ct in coalesced { erase(at: ct.location(in: self)) }
 
         case .shape:
             if let start = activeStartPoint {
                 let snapped = rulerState.snapPointIfClose(loc)
-                activeShape = RecognizedShape(kind: toolState.selectedShapeKind, startX: start.x, startY: start.y, endX: snapped.x, endY: snapped.y)
-                setNeedsDisplay()
+                activeShape = RecognizedShape(kind: toolState.selectedShapeKind, startX: start.x, startY: start.y, endX: snapped.x, endY: snapped.y, filled: toolState.shapeFilled)
+                liveOverlay.setNeedsDisplay()
             }
 
         case .pen, .highlighter:
-            let coalesced = event?.coalescedTouches(for: touch) ?? [touch]
+            let coalesced = event?.coalescedTouches(for: current) ?? [current]
             let stab = CGFloat(max(0.0, min(0.92, toolState.stabilization)))
             let alpha = 1.0 - (stab * 0.72)
 
@@ -477,31 +672,29 @@ final class VellumInkUIView: UIView {
                 rawLoc = rulerState.snapPointIfClose(rawLoc)
                 let smoothed: CGPoint
                 if let prev = smoothedPoint {
-                    smoothed = CGPoint(
-                        x: prev.x + (rawLoc.x - prev.x) * alpha,
-                        y: prev.y + (rawLoc.y - prev.y) * alpha
-                    )
+                    smoothed = CGPoint(x: prev.x + (rawLoc.x - prev.x) * alpha, y: prev.y + (rawLoc.y - prev.y) * alpha)
                 } else {
                     smoothed = rawLoc
                 }
                 smoothedPoint = smoothed
-                activePoints.append(makePoint(from: ct, overriddenLocation: smoothed))
+                activePoints.append(makePoint(from: ct, overriddenLocation: smoothed, prevPoint: prevRawPoint, prevTime: prevTimestamp))
+                prevRawPoint = rawLoc
+                prevTimestamp = ct.timestamp
             }
 
-            // Hardware predicted touches for ultra-low perceived latency
-            if let predicted = event?.predictedTouches(for: touch), activeShape == nil {
-                predictedPoints = predicted.map { makePoint(from: $0, overriddenLocation: rulerState.snapPointIfClose($0.location(in: self))) }
+            if let predicted = event?.predictedTouches(for: current), activeShape == nil {
+                predictedPoints = predicted.map {
+                    makePoint(from: $0, overriddenLocation: rulerState.snapPointIfClose($0.location(in: self)), prevPoint: prevRawPoint, prevTime: prevTimestamp)
+                }
             } else {
                 predictedPoints = []
             }
 
-            if hypot(loc.x - lastTouchLocation.x, loc.y - lastTouchLocation.y) > 7 {
-                lastTouchLocation = loc
-                if activeShape == nil {
-                    scheduleShapeHoldCheck()
-                }
+            if hypot(loc.x - lastMoveForHold.x, loc.y - lastMoveForHold.y) > 7 {
+                lastMoveForHold = loc
+                if activeShape == nil { scheduleShapeHoldCheck() }
             }
-            setNeedsDisplay()
+            liveOverlay.setNeedsDisplay()
 
         default:
             break
@@ -513,20 +706,18 @@ final class VellumInkUIView: UIView {
         shapeHoldTimer = nil
         predictedPoints = []
 
-        guard isActiveDrawingTouch else { return }
-        isActiveDrawingTouch = false
+        guard let current = activeTouch, touches.contains(current) else { return }
+        activeTouch = nil
 
         switch toolState.tool {
         case .tape:
             if let r = activeTapeRect, r.width > 18 && r.height > 12 {
-                let tape = TapeItem(x: r.minX, y: r.minY, width: r.width, height: r.height, colorHex: toolState.tapeColorHex, isRevealed: false, label: "Tap to reveal")
-                page.tapes.append(tape)
+                page.tapes.append(TapeItem(x: r.minX, y: r.minY, width: r.width, height: r.height, colorHex: toolState.tapeColorHex, isRevealed: false, label: "Tap to reveal"))
                 VellumTheme.lightImpact()
                 commitChange("Add Recall Tape")
             }
-            activeTapeRect = nil
-            activeStartPoint = nil
-            setNeedsDisplay()
+            activeTapeRect = nil; activeStartPoint = nil
+            liveOverlay.setNeedsDisplay()
 
         case .lasso:
             if isDraggingSelection {
@@ -538,10 +729,13 @@ final class VellumInkUIView: UIView {
             } else {
                 lassoPath = []
             }
-            setNeedsDisplay()
+            liveOverlay.setNeedsDisplay()
 
         case .eraser:
-            commitChange("Erase")
+            if eraserModified {
+                commitChange("Erase")
+                eraserModified = false
+            }
 
         case .shape:
             if let shape = activeShape, hypot(shape.endX - shape.startX, shape.endY - shape.startY) > 6 {
@@ -560,12 +754,27 @@ final class VellumInkUIView: UIView {
                 VellumTheme.softImpact()
                 commitChange("Add Shape")
             }
-            activeShape = nil
-            activeStartPoint = nil
-            setNeedsDisplay()
+            activeShape = nil; activeStartPoint = nil
+            liveOverlay.setNeedsDisplay()
 
         case .pen, .highlighter:
             if !activePoints.isEmpty || activeShape != nil {
+                // Optional Scribble-to-Erase gesture detection!
+                if toolState.scribbleToErase && activeShape == nil && detectScribbleErase(points: activePoints) {
+                    let scribbleBox = boundingBox(of: activePoints)
+                    let beforeCount = page.strokes.count
+                    page.strokes.removeAll { s in
+                        s.layerID == currentTargetLayerID() && s.boundingBox.intersects(scribbleBox.insetBy(dx: 8, dy: 8))
+                    }
+                    if page.strokes.count < beforeCount {
+                        VellumTheme.softImpact()
+                        commitChange("Scribble Erase")
+                        activePoints = []; smoothedPoint = nil
+                        liveOverlay.setNeedsDisplay()
+                        return
+                    }
+                }
+
                 let stroke = InkStroke(
                     layerID: currentTargetLayerID(),
                     brush: effectiveBrush(),
@@ -580,10 +789,8 @@ final class VellumInkUIView: UIView {
                 page.strokes.append(stroke)
                 commitChange("Draw Stroke")
             }
-            activePoints = []
-            activeShape = nil
-            smoothedPoint = nil
-            setNeedsDisplay()
+            activePoints = []; activeShape = nil; smoothedPoint = nil
+            liveOverlay.setNeedsDisplay()
 
         default:
             break
@@ -592,13 +799,39 @@ final class VellumInkUIView: UIView {
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         shapeHoldTimer?.invalidate()
-        activePoints = []
-        predictedPoints = []
-        activeShape = nil
-        activeTapeRect = nil
-        lassoPath = []
-        isActiveDrawingTouch = false
-        setNeedsDisplay()
+        activeTouch = nil
+        activePoints = []; predictedPoints = []; activeShape = nil; activeTapeRect = nil; lassoPath = []
+        liveOverlay.setNeedsDisplay()
+    }
+
+    // MARK: - Scribble-to-Erase Detector
+
+    private func detectScribbleErase(points: [StrokePoint]) -> Bool {
+        guard points.count >= 18 else { return false }
+        var reversalsX = 0
+        var lastSignX = 0
+        for i in 2..<points.count {
+            let dx = points[i].x - points[i - 2].x
+            if abs(dx) < 3.5 { continue }
+            let sign = dx > 0 ? 1 : -1
+            if lastSignX != 0 && sign != lastSignX {
+                reversalsX += 1
+            }
+            lastSignX = sign
+        }
+        let box = boundingBox(of: points)
+        let aspect = box.width / max(1, box.height)
+        return reversalsX >= 5 && box.width > 24 && box.height < 120 && aspect > 0.7
+    }
+
+    private func boundingBox(of pts: [StrokePoint]) -> CGRect {
+        guard let f = pts.first else { return .zero }
+        var minX = f.x, maxX = f.x, minY = f.y, maxY = f.y
+        for p in pts {
+            if p.x < minX { minX = p.x }; if p.x > maxX { maxX = p.x }
+            if p.y < minY { minY = p.y }; if p.y > maxY { maxY = p.y }
+        }
+        return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
     }
 
     // MARK: - Smart Shape Hold-to-Snap
@@ -612,20 +845,20 @@ final class VellumInkUIView: UIView {
                 self.activeShape = recognized
                 self.predictedPoints = []
                 VellumTheme.lightImpact()
-                self.setNeedsDisplay()
+                self.liveOverlay.setNeedsDisplay()
             }
         }
     }
 
-    // MARK: - Eraser Engine (Whole Stroke + Partial Geometric Split + Highlighter-Only)
+    // MARK: - Eraser Engine
 
     private func erase(at point: CGPoint) {
         let radius = max(8, toolState.eraserWidth * 0.65)
         var didModify = false
 
-        // Erase tape if tapped directly with eraser
         if let tapeIdx = page.tapes.firstIndex(where: { $0.rect.insetBy(dx: -6, dy: -6).contains(point) }) {
             page.tapes.remove(at: tapeIdx)
+            eraserModified = true
             rebuildCache()
             setNeedsDisplay()
             return
@@ -635,60 +868,38 @@ final class VellumInkUIView: UIView {
         let targetLayer = toolState.activeLayerID
 
         for stroke in page.strokes {
-            if let t = targetLayer, stroke.layerID != t {
-                updatedStrokes.append(stroke)
-                continue
-            }
-            if toolState.eraserMode == .highlighterOnly && !stroke.brush.isHighlighter {
-                updatedStrokes.append(stroke)
-                continue
-            }
-            guard stroke.boundingBox.insetBy(dx: -radius, dy: -radius).contains(point) else {
-                updatedStrokes.append(stroke)
-                continue
-            }
+            if let t = targetLayer, stroke.layerID != t { updatedStrokes.append(stroke); continue }
+            if toolState.eraserMode == .highlighterOnly && !stroke.brush.isHighlighter { updatedStrokes.append(stroke); continue }
+            guard stroke.boundingBox.insetBy(dx: -radius, dy: -radius).contains(point) else { updatedStrokes.append(stroke); continue }
 
             if let shape = stroke.shape {
-                if shape.rect.insetBy(dx: -radius, dy: -radius).contains(point) {
-                    didModify = true
-                    continue
-                }
-                updatedStrokes.append(stroke)
-                continue
+                if shape.rect.insetBy(dx: -radius, dy: -radius).contains(point) { didModify = true; continue }
+                updatedStrokes.append(stroke); continue
             }
 
             if toolState.eraserMode == .stroke || toolState.eraserMode == .highlighterOnly {
-                let hit = stroke.points.contains { hypot($0.x - point.x, $0.y - point.y) <= radius + stroke.width * 0.5 }
-                if hit {
-                    didModify = true
-                    continue
+                if stroke.points.contains(where: { hypot($0.x - point.x, $0.y - point.y) <= radius + stroke.width * 0.5 }) {
+                    didModify = true; continue
                 }
                 updatedStrokes.append(stroke)
             } else {
-                // Partial geometric eraser: split stroke into remaining surviving segments!
-                var currentSegment: [StrokePoint] = []
-                var splitOccurred = false
+                var seg: [StrokePoint] = []
+                var split = false
                 for p in stroke.points {
                     if hypot(p.x - point.x, p.y - point.y) <= radius {
-                        splitOccurred = true
-                        if currentSegment.count >= 2 {
-                            var segStroke = stroke
-                            segStroke.id = UUID()
-                            segStroke.points = currentSegment
-                            updatedStrokes.append(segStroke)
+                        split = true
+                        if seg.count >= 2 {
+                            var s = stroke; s.id = UUID(); s.points = seg; updatedStrokes.append(s)
                         }
-                        currentSegment = []
+                        seg = []
                     } else {
-                        currentSegment.append(p)
+                        seg.append(p)
                     }
                 }
-                if splitOccurred {
+                if split {
                     didModify = true
-                    if currentSegment.count >= 2 {
-                        var segStroke = stroke
-                        segStroke.id = UUID()
-                        segStroke.points = currentSegment
-                        updatedStrokes.append(segStroke)
+                    if seg.count >= 2 {
+                        var s = stroke; s.id = UUID(); s.points = seg; updatedStrokes.append(s)
                     }
                 } else {
                     updatedStrokes.append(stroke)
@@ -697,6 +908,7 @@ final class VellumInkUIView: UIView {
         }
 
         if didModify {
+            eraserModified = true
             page.strokes = updatedStrokes
             rebuildCache()
             setNeedsDisplay()
@@ -710,39 +922,30 @@ final class VellumInkUIView: UIView {
         for stroke in page.strokes {
             let inside: Bool
             if let shape = stroke.shape {
-                let center = CGPoint(x: shape.rect.midX, y: shape.rect.midY)
-                inside = pointInPolygon(center, polygon: polygon)
+                inside = pointInPolygon(CGPoint(x: shape.rect.midX, y: shape.rect.midY), polygon: polygon)
             } else {
                 let hits = stroke.points.filter { pointInPolygon($0.cgPoint, polygon: polygon) }
-                inside = !stroke.points.isEmpty && (Double(hits.count) / Double(stroke.points.count)) > 0.35
+                inside = !stroke.points.isEmpty && (Double(hits.count) / Double(stroke.points.count)) > 0.30
             }
-            if inside {
-                ids.insert(stroke.id)
-            }
+            if inside { ids.insert(stroke.id) }
         }
         selectedStrokeIDs = ids
         if !ids.isEmpty, let box = selectionBoundingBox() {
-            let selected = page.strokes.filter { ids.contains($0.id) }
-            onLassoActionReady?(selected, box)
+            onLassoActionReady?(page.strokes.filter { ids.contains($0.id) }, box)
         }
     }
 
     private func selectionBoundingBox() -> CGRect? {
         let selected = page.strokes.filter { selectedStrokeIDs.contains($0.id) }
         guard let first = selected.first else { return nil }
-        var union = first.boundingBox
-        for s in selected.dropFirst() {
-            union = union.union(s.boundingBox)
-        }
-        return union
+        return selected.dropFirst().reduce(first.boundingBox) { $0.union($1.boundingBox) }
     }
 
     private func pointInPolygon(_ pt: CGPoint, polygon: [CGPoint]) -> Bool {
         var inside = false
         var j = polygon.count - 1
         for i in 0..<polygon.count {
-            let pi = polygon[i]
-            let pj = polygon[j]
+            let pi = polygon[i], pj = polygon[j]
             if ((pi.y > pt.y) != (pj.y > pt.y)) &&
                (pt.x < (pj.x - pi.x) * (pt.y - pi.y) / max(0.0001, pj.y - pi.y) + pi.x) {
                 inside.toggle()
@@ -752,20 +955,15 @@ final class VellumInkUIView: UIView {
         return inside
     }
 
-    // MARK: - Audio Seek
+    // MARK: - Audio Seek & Laser
 
     private func handleAudioSeekTap(at point: CGPoint) {
-        let hit = page.strokes.last { stroke in
-            guard stroke.audioRecordingID != nil, stroke.audioTimestamp != nil else { return false }
-            return stroke.boundingBox.insetBy(dx: -16, dy: -16).contains(point)
-        }
-        if let stroke = hit, let recID = stroke.audioRecordingID, let ts = stroke.audioTimestamp {
+        if let stroke = page.strokes.last(where: { $0.audioRecordingID != nil && $0.audioTimestamp != nil && $0.boundingBox.insetBy(dx: -16, dy: -16).contains(point) }),
+           let recID = stroke.audioRecordingID, let ts = stroke.audioTimestamp {
             VellumTheme.selectionHaptic()
             onSeekAudio?(recID, ts)
         }
     }
-
-    // MARK: - Laser Pointer Timer
 
     private func startLaserTimer() {
         laserTimer?.invalidate()
@@ -774,64 +972,64 @@ final class VellumInkUIView: UIView {
             let now = CACurrentMediaTime()
             self.laserPoints.removeAll { now - $0.1 > 1.1 }
             if self.laserPoints.isEmpty {
-                self.laserTimer?.invalidate()
-                self.laserTimer = nil
+                self.laserTimer?.invalidate(); self.laserTimer = nil
             }
-            self.setNeedsDisplay()
+            self.liveOverlay.setNeedsDisplay()
         }
     }
 
-    // MARK: - Helpers
+    // MARK: - Point Telemetry (Real Apple Pencil + Velocity-Simulated Generic Stylus!)
 
-    private func currentTargetLayerID() -> UUID {
-        if let active = toolState.activeLayerID, page.layers.contains(where: { $0.id == active }) {
-            return active
-        }
-        return page.layers.first?.id ?? UUID()
-    }
-
-    private func isCurrentLayerLocked() -> Bool {
-        guard let active = page.layers.first(where: { $0.id == currentTargetLayerID() }) else { return false }
-        return active.isLocked
-    }
-
-    private func effectiveBrush() -> BrushType {
-        toolState.tool == .highlighter ? .highlighter : toolState.brush
-    }
-
-    private func effectiveWidth() -> CGFloat {
-        toolState.tool == .highlighter ? max(12, toolState.width) : toolState.width
-    }
-
-    private func effectiveOpacity() -> CGFloat {
-        toolState.tool == .highlighter ? min(0.55, toolState.opacity) : toolState.opacity
-    }
-
-    private func makePoint(from touch: UITouch, overriddenLocation: CGPoint) -> StrokePoint {
+    private func makePoint(from touch: UITouch, overriddenLocation: CGPoint, prevPoint: CGPoint?, prevTime: TimeInterval) -> StrokePoint {
+        var isSimulated = false
         let force: CGFloat
-        if touch.maximumPossibleForce > 0 {
+        if touch.type == .pencil && touch.maximumPossibleForce > 0 {
             force = max(0.08, min(1.0, touch.force / touch.maximumPossibleForce))
+        } else if toolState.simulateVelocityPressure, let prev = prevPoint {
+            // Smooth velocity-driven simulated pressure so ANY generic stylus writes like a fountain pen!
+            isSimulated = true
+            let dt = max(0.004, touch.timestamp - prevTime)
+            let speed = hypot(overriddenLocation.x - prev.x, overriddenLocation.y - prev.y) / CGFloat(dt)
+            // Slow deliberate strokes → richer heavier ink; fast sweeps → crisp tapered ink
+            force = max(0.24, min(0.92, 0.92 - (speed / 2200.0) * 0.65))
         } else {
-            force = 0.5
+            force = 0.56
         }
+
         var roll: CGFloat = 0
-        if #available(iOS 17.5, *) {
+        if #available(iOS 17.5, *), touch.type == .pencil {
             roll = touch.rollAngle
         }
         return StrokePoint(
             x: overriddenLocation.x,
             y: overriddenLocation.y,
             force: force,
-            altitude: touch.altitudeAngle,
-            azimuth: touch.azimuthAngle(in: self),
+            altitude: touch.type == .pencil ? touch.altitudeAngle : .pi / 3,
+            azimuth: touch.type == .pencil ? touch.azimuthAngle(in: self) : 0,
             roll: roll,
-            timestamp: touch.timestamp - strokeStartTime
+            timestamp: touch.timestamp - strokeStartTime,
+            isSimulatedForce: isSimulated
         )
     }
 
+    private func currentTargetLayerID() -> UUID {
+        if let active = toolState.activeLayerID, page.layers.contains(where: { $0.id == active }) { return active }
+        return page.layers.first?.id ?? UUID()
+    }
+
+    private func isCurrentLayerLocked() -> Bool {
+        page.layers.first(where: { $0.id == currentTargetLayerID() })?.isLocked ?? false
+    }
+
+    private func effectiveBrush() -> BrushType { toolState.tool == .highlighter ? .highlighter : toolState.brush }
+    private func effectiveWidth() -> CGFloat { toolState.tool == .highlighter ? max(12, toolState.width) : toolState.width }
+    private func effectiveOpacity() -> CGFloat { toolState.tool == .highlighter ? min(0.55, toolState.opacity) : toolState.opacity }
+
     private func commitChange(_ actionName: String) {
+        page.revision += 1
         page.modifiedAt = Date()
         rebuildCache()
+        setNeedsDisplay()
         onCommitChange?(page, actionName)
     }
 }
@@ -843,8 +1041,6 @@ extension VellumInkUIView: UIPencilInteractionDelegate {
 
     @available(iOS 17.5, *)
     func pencilInteraction(_ interaction: UIPencilInteraction, didReceiveSqueeze squeeze: UIPencilInteraction.Squeeze) {
-        if squeeze.phase == .ended {
-            onPencilSqueeze?()
-        }
+        if squeeze.phase == .ended { onPencilSqueeze?() }
     }
 }
