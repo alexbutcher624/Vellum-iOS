@@ -89,7 +89,7 @@ struct VellumCanvasScrollView<OverlayContent: View>: UIViewRepresentable {
         hosting.view.backgroundColor = .clear
         hosting.view.frame = CGRect(origin: .zero, size: pageSize)
         hosting.view.isUserInteractionEnabled = true
-        container.addSubview(hosting)
+        container.addSubview(hosting.view)
 
         scrollView.addSubview(container)
         scrollView.contentSize = pageSize
